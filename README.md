@@ -4,7 +4,7 @@
 [![Node.js](https://img.shields.io/node/v/@oxiddb/node.svg)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A typed Node.js client for [Oxid-DB](https://oxiddb.com), the neurosymbolic
+A typed Node.js client for [Oxid-DB](https://www.oxid-db.com), the neurosymbolic
 ontology + vector database. It talks to a running `oxd-server` over HTTP; every
 public endpoint is a typed method.
 
@@ -49,7 +49,7 @@ is tested against. Use the client version that matches your server.
 
 ## Documentation
 
-- [Oxid-DB website](https://oxiddb.com)
+- [Oxid-DB website](https://www.oxid-db.com)
 - The TypeScript types in [`src/`](src/) document every method, option and
   response field.
 
@@ -77,4 +77,4 @@ This client is licensed under the **MIT License**; see [`LICENSE`](LICENSE) and
 > licensed under the **PolyForm Noncommercial License 1.0.0**
 > ([terms](https://polyformproject.org/licenses/noncommercial/1.0.0)):
 > commercial use of the server, including running it in production or offering
-> it as a service, requires a separate licence. See <https://oxiddb.com>.
+> it as a service, requires a separate licence. See <https://www.oxid-db.com>.
