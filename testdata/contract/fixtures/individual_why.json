@@ -1,0 +1,85 @@
+{
+  "axioms": [
+    {
+      "class": "Lager",
+      "individual": "Heineken",
+      "kind": "ClassAssertion"
+    },
+    {
+      "kind": "SubClassOf",
+      "sub": "Lager",
+      "sup": "Beer"
+    },
+    {
+      "kind": "SubClassOf",
+      "sub": "Beer",
+      "sup": "AlcoholicBeverage"
+    }
+  ],
+  "classified": true,
+  "complete_set": false,
+  "conclusion": {
+    "class": "AlcoholicBeverage",
+    "individual": "Heineken",
+    "kind": "Membership"
+  },
+  "entailed": true,
+  "explainable": true,
+  "minimal": false,
+  "steps": [
+    {
+      "conclusion": {
+        "class": "Lager",
+        "individual": "Heineken",
+        "kind": "Membership"
+      },
+      "premises": [
+        {
+          "class": "Lager",
+          "individual": "Heineken",
+          "kind": "ClassAssertion"
+        }
+      ],
+      "rule": {
+        "kind": "AssertedType"
+      }
+    },
+    {
+      "conclusion": {
+        "class": "Beer",
+        "individual": "Heineken",
+        "kind": "Membership"
+      },
+      "premises": [
+        {
+          "kind": "SubClassOf",
+          "sub": "Lager",
+          "sup": "Beer"
+        }
+      ],
+      "rule": {
+        "kind": "SubsumptionEdge"
+      }
+    },
+    {
+      "conclusion": {
+        "class": "AlcoholicBeverage",
+        "individual": "Heineken",
+        "kind": "Membership"
+      },
+      "premises": [
+        {
+          "kind": "SubClassOf",
+          "sub": "Beer",
+          "sup": "AlcoholicBeverage"
+        }
+      ],
+      "rule": {
+        "kind": "Cr",
+        "value": 1
+      }
+    }
+  ],
+  "tier": "subclass_path",
+  "uncitable": []
+}

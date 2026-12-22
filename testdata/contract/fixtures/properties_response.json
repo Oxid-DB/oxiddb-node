@@ -1,0 +1,20 @@
+{
+  "data_properties": [
+    {
+      "individuals": 3,
+      "kind": "String",
+      "name": "name"
+    },
+    {
+      "individuals": 3,
+      "kind": "Integer",
+      "name": "score"
+    }
+  ],
+  "object_properties": [
+    {
+      "individuals": 2,
+      "name": "manager"
+    }
+  ]
+}

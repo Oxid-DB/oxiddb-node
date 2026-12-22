@@ -1,0 +1,36 @@
+{
+  "axioms_in_fragment": 50,
+  "axioms_total": 50,
+  "axioms_unsupported": 0,
+  "collapsed_at_import": [],
+  "conjunction_realization_gap_present": false,
+  "dropped_at_normalization": [],
+  "fully_supported": true,
+  "in_fragment": true,
+  "iri_mismatches": [],
+  "realization_gap_present": false,
+  "reasoned_rules": [
+    "CR1",
+    "CR2",
+    "CR3",
+    "CR4",
+    "CR5",
+    "CR6",
+    "CR7",
+    "CR8",
+    "cls-avf",
+    "prp-rng",
+    "prp-symp",
+    "prp-inv1",
+    "prp-inv2"
+  ],
+  "rl_profile": {
+    "in_rl_profile": true,
+    "violations": []
+  },
+  "rl_rules": true,
+  "rl_union_incompleteness": "The OWL 2 RL/RDF rule tail joins only over edges between NAMED individuals and never sees the EL⊥ completion's anonymous existential successors, so a clash that needs one is not found: `C ⊑ ∃r.E`, `C ⊑ ∀r.D`, `DisjointClasses(D, E)` makes `C` unsatisfiable in DL while this engine reports it satisfiable. Every derived fact is still entailed (sound), but `coherent` and `/ready` can under-report.",
+  "skipped_at_import": [],
+  "stored_not_reasoned": [],
+  "summary": "fully in-fragment (50 / 50 axioms classified)"
+}

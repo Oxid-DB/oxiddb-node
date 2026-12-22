@@ -1,0 +1,18 @@
+{
+  "collection": "default",
+  "reference": "Heineken",
+  "results": [
+    {
+      "iri": "FoundersPorter",
+      "score": 0.9909999966621399
+    },
+    {
+      "iri": "BudLight",
+      "score": 0.9900000095367432
+    },
+    {
+      "iri": "ImperialStout",
+      "score": 0.9879999756813049
+    }
+  ]
+}

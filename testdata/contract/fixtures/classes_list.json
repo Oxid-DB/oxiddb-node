@@ -1,0 +1,79 @@
+{
+  "classes": [
+    {
+      "deprecated": false,
+      "iri": "AlcoholicBeverage"
+    },
+    {
+      "deprecated": false,
+      "iri": "Beer"
+    },
+    {
+      "deprecated": false,
+      "iri": "Beverage"
+    },
+    {
+      "deprecated": false,
+      "iri": "Gin"
+    },
+    {
+      "deprecated": false,
+      "iri": "IPA"
+    },
+    {
+      "deprecated": false,
+      "iri": "Lager"
+    },
+    {
+      "deprecated": false,
+      "iri": "Person"
+    },
+    {
+      "deprecated": false,
+      "iri": "Pilsner"
+    },
+    {
+      "deprecated": false,
+      "iri": "Porter"
+    },
+    {
+      "deprecated": false,
+      "iri": "RedWine"
+    },
+    {
+      "deprecated": false,
+      "iri": "Spirits"
+    },
+    {
+      "deprecated": false,
+      "iri": "Stout"
+    },
+    {
+      "deprecated": false,
+      "iri": "Tequila"
+    },
+    {
+      "deprecated": false,
+      "iri": "Vodka"
+    },
+    {
+      "deprecated": false,
+      "iri": "WheatBeer"
+    },
+    {
+      "deprecated": false,
+      "iri": "Whiskey"
+    },
+    {
+      "deprecated": false,
+      "iri": "WhiteWine"
+    },
+    {
+      "deprecated": false,
+      "iri": "Wine"
+    }
+  ],
+  "limit": 300,
+  "offset": 0,
+  "total": 18
+}

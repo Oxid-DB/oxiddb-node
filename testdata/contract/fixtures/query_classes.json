@@ -1,0 +1,46 @@
+{
+  "classified": true,
+  "cursor_stability": "best_effort",
+  "elapsed_micros": 0,
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "classes": [
+        "Beer"
+      ],
+      "inferred_classes": [
+        "Beer",
+        "Beverage"
+      ],
+      "iri": "Heineken",
+      "score": 1.0
+    },
+    {
+      "classes": [
+        "Lager",
+        "Pilsner"
+      ],
+      "inferred_classes": [
+        "Beer",
+        "Beverage",
+        "Lager",
+        "Pilsner"
+      ],
+      "iri": "Corona",
+      "score": 0.99099999666214
+    },
+    {
+      "classes": [
+        "Beer"
+      ],
+      "inferred_classes": [
+        "Beer",
+        "Beverage"
+      ],
+      "iri": "Guinness",
+      "score": 0.0
+    }
+  ],
+  "total_count": null
+}

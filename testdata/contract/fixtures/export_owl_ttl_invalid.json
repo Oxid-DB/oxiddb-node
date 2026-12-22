@@ -1,0 +1,4 @@
+{
+  "code": "OWL_EXPORT_INVALID",
+  "error": "50 axiom(s) cannot be written as valid ttl (pass on_invalid=skip to drop them): term `AlcoholicBeverage` has no scheme; ttl requires absolute IRIs (supply a base); term `Beer` has no scheme; ttl requires absolute IRIs (supply a base); term `Beverage` has no scheme; ttl requires absolute IRIs (supply a base); term `Spirits` has no scheme; ttl requires absolute IRIs (supply a base); term `Wine` has no scheme; ttl requires absolute IRIs (supply a base)"
+}

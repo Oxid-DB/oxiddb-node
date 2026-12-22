@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "consistent": false,
+  "coherent": true,
+  "violations": [
+    {
+      "witness": "self_edge",
+      "individual": "http://example.org/Peter",
+      "property": "http://example.org/marriedTo",
+      "reason": "prp-irp"
+    },
+    {
+      "witness": "edge",
+      "subject": "http://example.org/Peter",
+      "property": "http://example.org/hasSon",
+      "object": "http://example.org/Meg",
+      "reason": "prp-npa1"
+    },
+    {
+      "witness": "data_edge",
+      "subject": "http://example.org/Meg",
+      "property": "http://example.org/hasAge",
+      "reason": "prp-npa2"
+    }
+  ],
+  "violations_truncated": false,
+  "unsatisfiable": [],
+  "reached": {
+    "derived_facts": 157,
+    "saturation_nodes": 17,
+    "classes": 18
+  },
+  "budget": {
+    "max_derived_facts": null,
+    "max_millis": null
+  },
+  "rl_rules": true,
+  "rule_set": 1,
+  "counts": {
+    "classes_added": 0,
+    "individuals_added": 2,
+    "axioms_added": 6,
+    "edges_added": 2,
+    "data_properties_added": 1,
+    "annotations_added": 0,
+    "individuals_skipped": 0,
+    "edges_skipped": 0,
+    "iris_unresolved": 0,
+    "axiom_annotations_dropped": 0,
+    "language_tags_dropped": 0,
+    "namespaces_distinct": 1
+  },
+  "warnings": []
+}

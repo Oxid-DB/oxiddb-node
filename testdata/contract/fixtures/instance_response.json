@@ -1,0 +1,16 @@
+{
+  "edition": "community",
+  "version": "0.9.23",
+  "build": {
+    "commit": "<ignored>",
+    "date": "<ignored>"
+  },
+  "licence": {
+    "state": "not_applicable",
+    "message": null,
+    "expected_path": null,
+    "days_remaining": null,
+    "url": null,
+    "limits_check": null
+  }
+}

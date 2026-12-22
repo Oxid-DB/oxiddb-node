@@ -1,0 +1,15 @@
+{
+  "cursor_stability": "stable",
+  "has_more": true,
+  "next_cursor": "eyJ2IjoxLCJmcCI6ImU0OGViZjIxZmU3ZDgzYzQiLCJtb2RlIjoia2V5c2V0IiwiYWZ0ZXJfdGVybSI6NTB9",
+  "results": [
+    {
+      "iri": "Heineken"
+    },
+    {
+      "iri": "BudLight"
+    }
+  ],
+  "total_count": 12,
+  "elapsed_micros": 0
+}

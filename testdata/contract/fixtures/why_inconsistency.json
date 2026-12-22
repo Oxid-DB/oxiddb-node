@@ -1,0 +1,162 @@
+{
+  "classified": true,
+  "entailed": true,
+  "explainable": true,
+  "violations": [
+    {
+      "axioms": [
+        {
+          "a": "Beer",
+          "b": "Wine",
+          "kind": "Disjoint"
+        },
+        {
+          "class": "Lager",
+          "individual": "Heineken",
+          "kind": "ClassAssertion"
+        },
+        {
+          "kind": "SubClassOf",
+          "sub": "Lager",
+          "sup": "Beer"
+        },
+        {
+          "class": "RedWine",
+          "individual": "Heineken",
+          "kind": "ClassAssertion"
+        },
+        {
+          "kind": "SubClassOf",
+          "sub": "RedWine",
+          "sup": "Wine"
+        }
+      ],
+      "complete_set": false,
+      "conclusion": {
+        "kind": "Inconsistent",
+        "witness": {
+          "class_a": "Beer",
+          "class_b": "Wine",
+          "individual": "Heineken",
+          "kind": "DisjointClasses"
+        }
+      },
+      "minimal": false,
+      "steps": [
+        {
+          "conclusion": {
+            "class": "Lager",
+            "individual": "Heineken",
+            "kind": "Membership"
+          },
+          "premises": [
+            {
+              "class": "Lager",
+              "individual": "Heineken",
+              "kind": "ClassAssertion"
+            }
+          ],
+          "rule": {
+            "kind": "AssertedType"
+          }
+        },
+        {
+          "conclusion": {
+            "class": "Beer",
+            "individual": "Heineken",
+            "kind": "Membership"
+          },
+          "premises": [
+            {
+              "kind": "SubClassOf",
+              "sub": "Lager",
+              "sup": "Beer"
+            }
+          ],
+          "rule": {
+            "kind": "SubsumptionEdge"
+          }
+        },
+        {
+          "conclusion": {
+            "class": "RedWine",
+            "individual": "Heineken",
+            "kind": "Membership"
+          },
+          "premises": [
+            {
+              "class": "RedWine",
+              "individual": "Heineken",
+              "kind": "ClassAssertion"
+            }
+          ],
+          "rule": {
+            "kind": "AssertedType"
+          }
+        },
+        {
+          "conclusion": {
+            "class": "Wine",
+            "individual": "Heineken",
+            "kind": "Membership"
+          },
+          "premises": [
+            {
+              "kind": "SubClassOf",
+              "sub": "RedWine",
+              "sup": "Wine"
+            }
+          ],
+          "rule": {
+            "kind": "SubsumptionEdge"
+          }
+        },
+        {
+          "conclusion": {
+            "kind": "Inconsistent",
+            "witness": {
+              "class_a": "Beer",
+              "class_b": "Wine",
+              "individual": "Heineken",
+              "kind": "DisjointClasses"
+            }
+          },
+          "premises": [
+            {
+              "a": "Beer",
+              "b": "Wine",
+              "kind": "Disjoint"
+            },
+            {
+              "class": "Lager",
+              "individual": "Heineken",
+              "kind": "ClassAssertion"
+            },
+            {
+              "kind": "SubClassOf",
+              "sub": "Lager",
+              "sup": "Beer"
+            },
+            {
+              "class": "RedWine",
+              "individual": "Heineken",
+              "kind": "ClassAssertion"
+            },
+            {
+              "kind": "SubClassOf",
+              "sub": "RedWine",
+              "sup": "Wine"
+            }
+          ],
+          "rule": {
+            "kind": "Rl",
+            "value": "individual belongs to two disjoint classes"
+          }
+        }
+      ],
+      "uncitable": []
+    }
+  ],
+  "violations_total": 1,
+  "violations_truncated": false
+}

@@ -1,0 +1,45 @@
+{
+  "approximate": false,
+  "class": "ex#Employee",
+  "classified": false,
+  "extent": 3,
+  "individuals": {
+    "missing_required": 1,
+    "with_undeclared": 2
+  },
+  "missing_required": {
+    "name": 1
+  },
+  "missing_required_individuals": [
+    "ex#e2"
+  ],
+  "missing_vector": {
+    "people": 3
+  },
+  "namespace_mismatch": [],
+  "ontology_revision": 2,
+  "undeclared": {
+    "email": {
+      "count": 1,
+      "kinds": [
+        "string"
+      ]
+    },
+    "nickname": {
+      "count": 1,
+      "kinds": [
+        "string"
+      ]
+    }
+  },
+  "undeclared_individuals": [
+    "ex#e1",
+    "ex#e2"
+  ],
+  "violations": {
+    "salary": 2
+  },
+  "warnings": [
+    "collection 'people' does not exist"
+  ]
+}

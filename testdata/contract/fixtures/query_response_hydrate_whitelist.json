@@ -1,0 +1,33 @@
+{
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "data_properties": {
+        "name": "Carol"
+      },
+      "inferred_object_properties": {},
+      "iri": "Carol",
+      "object_properties": {}
+    },
+    {
+      "data_properties": {
+        "name": "Bob"
+      },
+      "inferred_object_properties": {},
+      "iri": "Bob",
+      "object_properties": {}
+    },
+    {
+      "data_properties": {
+        "name": "Alice"
+      },
+      "inferred_object_properties": {},
+      "iri": "Alice",
+      "object_properties": {}
+    }
+  ],
+  "total_count": 3,
+  "elapsed_micros": 0
+}

@@ -1,0 +1,59 @@
+{
+  "has_scores": false,
+  "plan": {
+    "combined_selectivity": 0.5217391304347826,
+    "display": "Query Plan (ANALYZE):\n  Strategy: LogicalOnly\n  Logical stages:\n    1. IS-A Beer (est. 12, actual 12, 0 µs)\n  Combined selectivity: 0.5217 (~12 entities)\n",
+    "document_collection": null,
+    "document_stages": [],
+    "logical_stages": [
+      {
+        "actual_cardinality": 12,
+        "description": "IS-A Beer",
+        "elapsed_micros": 0,
+        "estimated_cardinality": 12
+      }
+    ],
+    "strategy": "LogicalOnly",
+    "total_individuals": 23,
+    "vector_stages": []
+  },
+  "result_count": 12,
+  "results": [
+    {
+      "iri": "Heineken"
+    },
+    {
+      "iri": "BudLight"
+    },
+    {
+      "iri": "Corona"
+    },
+    {
+      "iri": "PilsnerUrquell"
+    },
+    {
+      "iri": "Staropramen"
+    },
+    {
+      "iri": "Guinness"
+    },
+    {
+      "iri": "ImperialStout"
+    },
+    {
+      "iri": "BrewDogPunkIPA"
+    },
+    {
+      "iri": "Lagunitas"
+    },
+    {
+      "iri": "SierraNevada"
+    },
+    {
+      "iri": "Hoegaarden"
+    },
+    {
+      "iri": "FoundersPorter"
+    }
+  ]
+}

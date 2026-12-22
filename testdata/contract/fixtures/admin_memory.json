@@ -1,0 +1,90 @@
+{
+  "allocator": {
+    "config": null,
+    "kind": "noop",
+    "last_reclaim": null,
+    "stats": null
+  },
+  "budget": {
+    "admission_bytes": 94402,
+    "admission_driver": "estimate",
+    "admission_state": "ok",
+    "budget_bytes": null,
+    "cgroup_unreclaimable_bytes": 0,
+    "enabled": false,
+    "rss_bytes": 0,
+    "usage_ratio": null
+  },
+  "document_collections": [
+    {
+      "bytes": 552,
+      "documents": 3,
+      "name": "places"
+    },
+    {
+      "bytes": 592,
+      "documents": 3,
+      "name": "people"
+    }
+  ],
+  "embedding_cache": {
+    "bytes": 0,
+    "enabled": true,
+    "entries": 0,
+    "hit_ratio": null,
+    "hits": 0,
+    "misses": 0
+  },
+  "leaks": {
+    "dictionary_terms": 79,
+    "vector_live": 20,
+    "vector_tombstone_ratio": 0,
+    "vector_tombstones": 0
+  },
+  "hardware": {
+    "cores": {
+      "cpuset": null,
+      "host_logical": 18,
+      "licensed": 18,
+      "quota": null,
+      "source": "host",
+      "usable": 18
+    },
+    "detected_at_unix_secs": 1794587281,
+    "memory": {
+      "cgroup_limit": null,
+      "host_total": 51539607552,
+      "limit_bytes": 51539607552,
+      "source": "host"
+    }
+  },
+  "mvcc": {
+    "latest_ts": 0,
+    "oldest_ts": 0,
+    "ontology_versions": 1
+  },
+  "regions": {
+    "classification": 2738,
+    "dictionary": 8262,
+    "documents": 1144,
+    "documents_redb_cache": 0,
+    "embedders": 0,
+    "embedding_cache": 0,
+    "ontology": 10550,
+    "vectors_chain": 1920,
+    "vectors_index": 4252,
+    "wal_buffer": 65536
+  },
+  "total_bytes": 94402,
+  "vector_collections": [
+    {
+      "chain_bytes": 1920,
+      "chain_versions": 20,
+      "dim": 4,
+      "index_bytes": 4252,
+      "name": "default",
+      "non_unit": 0,
+      "vectors": 20
+    }
+  ]
+}

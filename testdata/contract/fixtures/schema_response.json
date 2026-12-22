@@ -1,0 +1,43 @@
+{
+  "classes": [
+    "AlcoholicBeverage",
+    "Beverage",
+    "Beer",
+    "Wine",
+    "Spirits",
+    "Lager",
+    "Pilsner",
+    "Stout",
+    "IPA",
+    "WheatBeer",
+    "Porter",
+    "RedWine",
+    "WhiteWine",
+    "Whiskey",
+    "Vodka",
+    "Gin",
+    "Tequila",
+    "Person"
+  ],
+  "classified": true,
+  "collections": [
+    {
+      "cold_f32": false,
+      "default": true,
+      "dimensions": 4,
+      "hnsw": {
+        "ef_construction": 200,
+        "ef_search": 64,
+        "m": 16,
+        "m_max0": 32
+      },
+      "metric": "cosine",
+      "name": "default",
+      "non_unit": 0,
+      "quantization": "none",
+      "vectors": 20
+    }
+  ],
+  "consistent": true,
+  "individuals": 23
+}

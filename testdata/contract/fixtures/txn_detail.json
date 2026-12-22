@@ -1,0 +1,14 @@
+{
+  "opened_at": 0,
+  "owner": 0,
+  "savepoints": [],
+  "staged": {
+    "documents": 0,
+    "ontology_touched": false,
+    "undo_entries": 0,
+    "vectors": 0
+  },
+  "state": "active",
+  "txn_id": 0,
+  "work": 0
+}

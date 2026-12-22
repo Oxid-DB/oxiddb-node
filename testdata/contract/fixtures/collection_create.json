@@ -1,0 +1,14 @@
+{
+  "cold_f32": false,
+  "dimensions": 4,
+  "hnsw": {
+    "ef_construction": 200,
+    "ef_search": 64,
+    "m": 16,
+    "m_max0": 32
+  },
+  "metric": "cosine",
+  "name": "contract_tmp",
+  "ok": true,
+  "quantization": "none"
+}

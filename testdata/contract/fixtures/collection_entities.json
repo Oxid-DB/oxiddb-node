@@ -1,0 +1,27 @@
+{
+  "collection": "default",
+  "entities": [
+    {
+      "iri": "Heineken",
+      "label": ""
+    },
+    {
+      "iri": "BudLight",
+      "label": ""
+    },
+    {
+      "iri": "Corona",
+      "label": ""
+    },
+    {
+      "iri": "PilsnerUrquell",
+      "label": ""
+    },
+    {
+      "iri": "Staropramen",
+      "label": ""
+    }
+  ],
+  "next_cursor": "NTM=",
+  "total": 20
+}

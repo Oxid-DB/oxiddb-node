@@ -1,0 +1,9 @@
+{
+  "location": {
+    "$geo": {
+      "lat": 52.37,
+      "lon": 4.9
+    }
+  },
+  "name": "Amsterdam"
+}

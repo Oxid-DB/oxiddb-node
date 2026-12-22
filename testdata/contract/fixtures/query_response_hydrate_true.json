@@ -1,0 +1,27 @@
+{
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "data_properties": {},
+      "inferred_object_properties": {},
+      "iri": "Heineken",
+      "object_properties": {}
+    },
+    {
+      "data_properties": {},
+      "inferred_object_properties": {},
+      "iri": "BudLight",
+      "object_properties": {}
+    },
+    {
+      "data_properties": {},
+      "inferred_object_properties": {},
+      "iri": "Corona",
+      "object_properties": {}
+    }
+  ],
+  "total_count": 3,
+  "elapsed_micros": 0
+}

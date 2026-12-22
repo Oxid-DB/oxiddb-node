@@ -1,0 +1,10 @@
+{
+  "mappings": [
+    {
+      "auto_type": true,
+      "class": "Person",
+      "collection": "people",
+      "field_count": 3
+    }
+  ]
+}

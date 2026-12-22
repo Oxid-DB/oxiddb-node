@@ -1,0 +1,115 @@
+{
+  "class": "ex#Employee",
+  "classified": false,
+  "columns": [
+    {
+      "description": "Full display name",
+      "from": "ex#Person",
+      "name": "name",
+      "patterns": [],
+      "required": true,
+      "type": {
+        "base": "string"
+      }
+    },
+    {
+      "constraints": {
+        "min": 0
+      },
+      "from": "ex#Person",
+      "name": "salary",
+      "patterns": [],
+      "required": false,
+      "type": {
+        "base": "number"
+      },
+      "unit": "USD"
+    }
+  ],
+  "conflicts": [
+    {
+      "declarations": [
+        {
+          "field": {
+            "name": "email",
+            "required": true,
+            "type": {
+              "base": "string"
+            }
+          },
+          "from": "ex#Contact"
+        },
+        {
+          "field": {
+            "constraints": {
+              "pattern": "^[^@\\s]+@[^@\\s]+$"
+            },
+            "name": "email",
+            "required": false,
+            "type": {
+              "base": "string"
+            }
+          },
+          "from": "ex#Person"
+        }
+      ],
+      "name": "email",
+      "patterns": [
+        "^[^@\\s]+@[^@\\s]+$"
+      ],
+      "suggested": {
+        "name": "email",
+        "overrides": true,
+        "required": true,
+        "type": {
+          "base": "string"
+        }
+      }
+    }
+  ],
+  "embeddings": [
+    {
+      "config": {
+        "collection": "people",
+        "source_fields": [
+          "name"
+        ]
+      },
+      "from": "ex#Person"
+    }
+  ],
+  "inherited": [
+    {
+      "distance": 1,
+      "field": {
+        "description": "Full display name",
+        "name": "name",
+        "required": true,
+        "type": {
+          "base": "string"
+        }
+      },
+      "from": "ex#Person",
+      "via": "asserted"
+    },
+    {
+      "distance": 1,
+      "field": {
+        "constraints": {
+          "min": 0
+        },
+        "name": "salary",
+        "required": false,
+        "type": {
+          "base": "number"
+        },
+        "unit": "USD"
+      },
+      "from": "ex#Person",
+      "via": "asserted"
+    }
+  ],
+  "ontology_revision": 2,
+  "overrides": [],
+  "own": []
+}

@@ -1,0 +1,45 @@
+OXID-DB NODE.JS SDK — NOTICES
+=============================
+
+Copyright (c) 2026 Moonlight Array (Vincent Brand). https://oxiddb.com
+
+
+1. THIS PACKAGE IS MIT-LICENSED
+--------------------------------
+@oxiddb/node (npm) is released under the MIT License. See the
+`LICENSE` file distributed alongside this NOTICE for the full text.
+
+That is a permissive, OSI-approved licence: you may use this client
+commercially, modify it, redistribute it, and ship it inside closed-source
+products, provided the copyright notice and permission notice are retained.
+
+
+2. THE OXID-DB SERVER IS LICENSED SEPARATELY, AND IS **NOT** MIT
+-----------------------------------------------------------------
+This package is a CLIENT. It speaks HTTP to an Oxid-DB server (`oxd`). It does
+not contain the server, and it does not license the server to you.
+
+The Oxid-DB engine and server are licensed under the
+**PolyForm Noncommercial License 1.0.0**
+<https://polyformproject.org/licenses/noncommercial/1.0.0>.
+
+Under those terms, research, teaching, personal projects, experiments and
+evaluation are permitted with no time limit. **Commercial use of the server —
+including running it in production or offering it as a service — requires a
+separate licence.**
+
+The MIT grant in section 1 covers THIS CLIENT LIBRARY ONLY. It conveys no
+rights of any kind in the Oxid-DB server, its source code, or its container
+images. Installing this package does not grant you a licence to the server, and
+the permissiveness of this package does not extend to it.
+
+Commercial licences and pilots: https://oxiddb.com
+
+
+3. THIRD-PARTY RUNTIME DEPENDENCIES
+------------------------------------
+This package has NO third-party runtime dependencies. Transport is the Node.js built-in
+`fetch`; serialization is the built-in `JSON`.
+
+Development-only dependencies (test runners, linters, type checkers) are not
+redistributed in the published artifact and are not covered here.

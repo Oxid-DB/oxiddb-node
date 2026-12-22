@@ -1,0 +1,37 @@
+{
+  "aggregation": {
+    "docs_scanned": 3,
+    "functions": [
+      "COUNT(*)"
+    ],
+    "group_by": [
+      "manager"
+    ],
+    "groups": [
+      {
+        "key": {
+          "manager": "Carol"
+        },
+        "values": {
+          "COUNT(*)": 2
+        }
+      }
+    ],
+    "over_filtered_subset": false
+  },
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "iri": "Carol"
+    },
+    {
+      "iri": "Bob"
+    },
+    {
+      "iri": "Alice"
+    }
+  ],
+  "total_count": 3
+}

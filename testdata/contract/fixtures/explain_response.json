@@ -1,0 +1,14 @@
+{
+  "combined_selectivity": 0.5217391304347826,
+  "display": "Query Plan:\n  Strategy: LogicalOnly\n  Logical stages (estimated cardinality):\n    1. IS-A Beer (est. 12 of 23)\n  Combined selectivity: 0.5217 (~12 entities)\n",
+  "estimated_results": 12,
+  "logical_stages": [
+    {
+      "description": "IS-A Beer",
+      "estimated_cardinality": 12
+    }
+  ],
+  "strategy": "LogicalOnly",
+  "total_individuals": 23,
+  "vector_stages": []
+}

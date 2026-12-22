@@ -1,0 +1,11 @@
+{
+  "name": "@oxiddb/contract",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Shared contract fixtures + scenario harness for the Oxid-DB SDKs (not published).",
+  "scripts": {
+    "harness": "tsx harness/run.ts"
+  }
+}

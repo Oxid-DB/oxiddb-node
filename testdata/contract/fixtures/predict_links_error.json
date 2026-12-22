@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "error": "no trained model named `default` — POST /train first (collection = model name)"
+}

@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "report": {
+    "axioms_removed_count": 4,
+    "axioms_rewritten_count": 3,
+    "disjointness_lost": [],
+    "embedding_invalidation_count": 29,
+    "individuals_deleted": [],
+    "individuals_reparented": [
+      [
+        "Heineken",
+        "Beer"
+      ],
+      [
+        "BudLight",
+        "Beer"
+      ],
+      [
+        "Corona",
+        "Beer"
+      ]
+    ],
+    "mode": "Orphan { reattach: Parent }",
+    "post_state_consistent": true,
+    "subclasses_deleted": [],
+    "subclasses_reparented": [],
+    "target_iri": "Lager",
+    "warnings": []
+  }
+}

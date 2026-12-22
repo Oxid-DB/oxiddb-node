@@ -1,0 +1,18 @@
+{
+  "collections": [
+    {
+      "auto_type": true,
+      "class": "Person",
+      "count": 3,
+      "mapped": true,
+      "name": "people"
+    },
+    {
+      "auto_type": null,
+      "class": null,
+      "count": 3,
+      "mapped": false,
+      "name": "places"
+    }
+  ]
+}

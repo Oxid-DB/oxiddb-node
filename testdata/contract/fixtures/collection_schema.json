@@ -1,0 +1,36 @@
+{
+  "collection": "people",
+  "distinct_schemas": 2,
+  "schemas": [
+    {
+      "fields": [
+        {
+          "path": "manager",
+          "type": "String"
+        },
+        {
+          "path": "name",
+          "type": "String"
+        },
+        {
+          "path": "score",
+          "type": "Int"
+        }
+      ],
+      "frequency": 2
+    },
+    {
+      "fields": [
+        {
+          "path": "name",
+          "type": "String"
+        },
+        {
+          "path": "score",
+          "type": "Int"
+        }
+      ],
+      "frequency": 1
+    }
+  ]
+}

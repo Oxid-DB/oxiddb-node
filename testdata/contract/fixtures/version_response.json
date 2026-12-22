@@ -1,0 +1,12 @@
+{
+  "version": "0.9.24",
+  "oxdb_version": 15,
+  "features": {
+    "schemas": 1,
+    "class_drift": 1,
+    "classes_on_hits": 1,
+    "export_owl": 1,
+    "collection_embedder": 1,
+    "deltas": 1
+  }
+}

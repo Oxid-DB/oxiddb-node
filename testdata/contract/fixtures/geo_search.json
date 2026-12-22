@@ -1,0 +1,21 @@
+{
+  "count": 2,
+  "hits": [
+    {
+      "distance_m": 0,
+      "iri": "places#0",
+      "location": {
+        "lat": 52.37,
+        "lon": 4.9
+      }
+    },
+    {
+      "distance_m": 34552.326920360734,
+      "iri": "places#1",
+      "location": {
+        "lat": 52.09,
+        "lon": 5.12
+      }
+    }
+  ]
+}

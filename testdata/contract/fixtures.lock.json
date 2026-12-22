@@ -1,0 +1,1142 @@
+{
+  "_readme": [
+    "GitHub #1037 \u2014 the committed classification of every fixture under fixtures/.",
+    "",
+    "Regenerate with:  python3 sdk/_contract/validate_contract.py --bless",
+    "",
+    "`class` is DERIVED from scenarios.json, never authored here:",
+    "  deep-compared  some scenario names it as expect.body_match.value, so all",
+    "                 seven SDK replays diff a live response against it key-for-key.",
+    "  documentation  referenced by no scenario. openapi/gate-g4.mjs validates its",
+    "                 SHAPE against the OpenAPI response schema (via",
+    "                 openapi/fixture-map.json), but nothing compares the bytes to a",
+    "                 live server, and the schemas are additionalProperties-open \u2014 so",
+    "                 a stale documentation fixture is green forever.",
+    "",
+    "`ignore_paths` is the union over every binding scenario. It excludes VALUES,",
+    "not keys, so widening it hollows out a deep comparison without changing `class`.",
+    "That is why it is committed here: a wider ignore is then a diff line.",
+    "",
+    "`sha256` is the weaker half of this lock \u2014 git already shows the bytes. It is",
+    "what makes the lock a GATE rather than a report: without it a fixture could",
+    "change while its entry stayed byte-identical, the lock would never need a",
+    "re-bless, and it would rot. With it, every fixture change costs one `--bless`,",
+    "and the bless is where a class flip becomes impossible to miss.",
+    "",
+    "`writer` is which file can regenerate the fixture (also derived). An empty list",
+    "is a hand-authored golden with NO re-bless path: if the server changes shape, the",
+    "replay reds and the only way back to green is to hand-edit the expected bytes.",
+    "",
+    "What this lock does NOT prove: that a fixture is CURRENT. Only a replay against",
+    "a live server does that (harness/run.ts and the seven SDK contract suites)."
+  ],
+  "fixtures": {
+    "action_add_axiom.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "action-add-axiom",
+        "action-add-axiom-chain",
+        "action-add-axiom-subproperty",
+        "action-add-axiom-transitive"
+      ],
+      "ignore_paths": [],
+      "sha256": "72bbb89458dec8cd4e5a426fde65b8cc1a7eeabafc0819b2ef6a7e72cabb2d9b"
+    },
+    "action_assert_typed.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "action-assert-typed"
+      ],
+      "ignore_paths": [],
+      "sha256": "b52b01dc0e6b80941b99d5c007b7962bb0c1bec2e8ec9c77662025321f5eefc3"
+    },
+    "admin_compact.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "admin-compact"
+      ],
+      "ignore_paths": [
+        "$.after_bytes",
+        "$.before_bytes",
+        "$.compacted",
+        "$.reclaimed_bytes"
+      ],
+      "sha256": "b449427b28db690917e1afad2c4536e4d928f9dc5ac54a179c40b2597a49d731"
+    },
+    "admin_memory.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "91f3f3ce9f5edae196f788acf919bad1b4220462e559561dc26180d1c0e626e2"
+    },
+    "admin_reset.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "admin-reset-collection"
+      ],
+      "ignore_paths": [],
+      "sha256": "47358d8a9ab2c13d1214683dc57cfdf8c481c5949fb18b90c0f168a1306e49f9"
+    },
+    "backup_response.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "backup-permitted-on-loopback"
+      ],
+      "ignore_paths": [
+        "$.size",
+        "$.timestamp"
+      ],
+      "sha256": "427d7633afc052386b5d821ef072f7c320ed88cbbbbb89f78c8c41cf75555379"
+    },
+    "class_drift.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "ce83f5ac7b8510dc9430bdfd8f2a5665179cc6146806461aa85655fba641c93e"
+    },
+    "class_drift_beer.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "class-drift-beer"
+      ],
+      "ignore_paths": [
+        "$.ontology_revision"
+      ],
+      "sha256": "19d56edc077a31725085cd6402b4fefd7b3ac07756b3cd918d75efeded69423e"
+    },
+    "class_drift_beer_individuals.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "class-drift-beer-individuals"
+      ],
+      "ignore_paths": [
+        "$.ontology_revision"
+      ],
+      "sha256": "41ce4eeb6cf8c52a3562ba1a0b17e727b5ae73d5516c79dd00228d6165c0a72b"
+    },
+    "class_drift_unknown_class.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "class-drift-unknown-class"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "1ea4bb3c6f911dac8b57cae1aab51b037633b26b1212b88dcccad6547e7db557"
+    },
+    "class_schema.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "b365c6a61c4588b8e0389b0168b56184b6c7f89055d01588b5462e2df26e76d0"
+    },
+    "class_schema_effective.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "ccf0fba142f8758e908f71b9f224b25c7f37d149fed6811c318f5f37a05c9eab"
+    },
+    "class_schema_effective_beer.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "class-schema-effective-beer"
+      ],
+      "ignore_paths": [
+        "$.ontology_revision"
+      ],
+      "sha256": "30e822ba87de73d5b4bfc699f8883ae3f4d213a1019ef3f66fbd059ee91b37bb"
+    },
+    "class_schema_put.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "8317ab8ac4005e23a0f87a469077bf5ee8a58669c18e81ad4d7c747668ada4ce"
+    },
+    "class_schemas_list.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "466c8a53b63e4d9ccd2f714e2d8884e09a8427ea33c8b64a1b37f0a00bba8415"
+    },
+    "class_schemas_list_effective.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "ae42ad03fb2898c4b09ed4af2296f51b7f3a6e22dcd8e51376a974f22458ae0f"
+    },
+    "class_schemas_list_seed.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "class-schemas-list-seed"
+      ],
+      "ignore_paths": [
+        "$.ontology_revision"
+      ],
+      "sha256": "37d13d37c0caaa3cfab0a0f00ecbfee33f9907f6e681e22e0ab3ab92a0e15b92"
+    },
+    "classes_list.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "classes-list"
+      ],
+      "ignore_paths": [],
+      "sha256": "4387938c61a4c91e03f52c7530ac57c4ed98c3bb891693b5d004e5991f80efb4"
+    },
+    "classify_response.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "classify"
+      ],
+      "ignore_paths": [],
+      "sha256": "50476e885d561d64403fd8c5462361e3f1e7e9570c0b595751ef4d1ac2e73c09"
+    },
+    "collection_create.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-create"
+      ],
+      "ignore_paths": [],
+      "sha256": "0602e4f1633bce147bb49b881b61efe9d2da956d3e734423a8b29d193ce937a7"
+    },
+    "collection_create_hnsw_params.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-create-hnsw-params"
+      ],
+      "ignore_paths": [],
+      "sha256": "70516c6e8fe57ada41afd3370c5f5edf70bb5a22a63c17e2ea112ed49fcafa5d"
+    },
+    "collection_drop.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-drop"
+      ],
+      "ignore_paths": [],
+      "sha256": "d5fe566a3e92bd0fa324befe307a1d6f1c4932f9df0634ab639d3e5ca2e2435d"
+    },
+    "collection_drop_hnsw_params.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-drop-hnsw-params"
+      ],
+      "ignore_paths": [],
+      "sha256": "ba94fccb39bde1319d2296953332f10d62c7e8393ecd162776de7e3ec89566dc"
+    },
+    "collection_drop_spatial_index_missing.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-drop-spatial-index-missing"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "414445104bcddf60fa6c26698c1d03f92492359525151998a4ae56e0e1edaf80"
+    },
+    "collection_entities.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-entities-default"
+      ],
+      "ignore_paths": [
+        "$.next_cursor"
+      ],
+      "sha256": "007c0e2fcbd772f386e49218e7739a08ae7cab21e578dc16cd6134e53ab68251"
+    },
+    "collection_get_default.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-get-default"
+      ],
+      "ignore_paths": [],
+      "sha256": "a6734dbab2cf003eff567c0d78dc2abe3b6431c84e9761f12c3f1558a4a4aed2"
+    },
+    "collection_index_create_spatial.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-create-spatial-index"
+      ],
+      "ignore_paths": [],
+      "sha256": "dd9b5e0fb06fd5c4b4371c16f2acc072b1e5faef66b6e3490161f0ce4328993e"
+    },
+    "collection_indexes.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-indexes"
+      ],
+      "ignore_paths": [],
+      "sha256": "04abeee89d975a34716064d1c821928f8da30382f158433b65b7e9e6c8058369"
+    },
+    "collection_indexes_spatial.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-indexes-spatial"
+      ],
+      "ignore_paths": [],
+      "sha256": "6735e092b2d652811f4267b165d20f26c8dbe026fbc95d8096888acb7ee0f0bb"
+    },
+    "collection_indexes_spatial_dropped.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-indexes-spatial-dropped"
+      ],
+      "ignore_paths": [],
+      "sha256": "8fc25f3decc541dab3cb1d7eef2278dc6f9c5bcdbe3026b4f2acae83005be89a"
+    },
+    "collection_patch.json": {
+      "class": "deep-compared",
+      "writer": [],
+      "scenarios": [
+        "collection-patch"
+      ],
+      "ignore_paths": [],
+      "sha256": "d423e32f9b1e54a041a0d6b9718e8c6dc5c52d55c605823bae019ffd23579b33"
+    },
+    "collection_schema.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-schema"
+      ],
+      "ignore_paths": [
+        "$.schemas"
+      ],
+      "sha256": "5d899f31db683cfeb8cffc9767f05888a5e33592f465e48f9542749be6cedf95"
+    },
+    "collection_stats.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collection-stats"
+      ],
+      "ignore_paths": [],
+      "sha256": "96ecef2f6238b3d76aafffc90baf5a0f2469e9527fe0d9a554983838803f2a59"
+    },
+    "collections_list.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collections-list-fixture"
+      ],
+      "ignore_paths": [],
+      "sha256": "c08a8dd10b1b2579ca211d32025d96062816a6d3a5f4a3a5f0b5142e09282675"
+    },
+    "collections_list_hnsw_params.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "collections-list-hnsw-params"
+      ],
+      "ignore_paths": [],
+      "sha256": "b51cb88f480dd5d0cbeaf643806768b32d2c5086125929be85e63a661c348468"
+    },
+    "config_plan_empty.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "config-plan-empty"
+      ],
+      "ignore_paths": [],
+      "sha256": "7eea6a15150424751b0c09251696ea7911a3077e0fbf19b1ba277d85c1758ad6"
+    },
+    "consistency_check.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "consistency-check"
+      ],
+      "ignore_paths": [],
+      "sha256": "a3fdd4f0ce592324ae9bfcb6111243d617ef1d5561d58a1793eadd61225b8985"
+    },
+    "consistency_check_diff.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "consistency-check-diff"
+      ],
+      "ignore_paths": [],
+      "sha256": "66027959cee3560bbbeacc0caf9231eedfbeeee85f134502e1918d56a3e4d235"
+    },
+    "consistency_check_diff_retract.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "consistency-check-diff-retract"
+      ],
+      "ignore_paths": [],
+      "sha256": "b61797c96ecadb5318d732389139b5cefc3749d5ca7343ccac19cbfaa51aa78d"
+    },
+    "document_collections.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "documents-list"
+      ],
+      "ignore_paths": [],
+      "sha256": "5e6607558a62bce404aed5e7a5f6b83945027b5d05ef69ac26dce4b039320cf2"
+    },
+    "document_get.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "document-get"
+      ],
+      "ignore_paths": [],
+      "sha256": "b3e3f7bd9f5df0e4c72e78b00e15a6cdf7b87cd0ed57d9b61e6f0e6394b8aa7c"
+    },
+    "document_get_geo.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "document-get-geo"
+      ],
+      "ignore_paths": [],
+      "sha256": "c70cd0d7de3558ca1421f9c2b6b72b44bc362ed0c9ef4f2ff2af072e55c5208b"
+    },
+    "error_not_found.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "error-not-found-fixture"
+      ],
+      "ignore_paths": [],
+      "sha256": "b50839f67289ddaf5a82594bc75137bf2aaef41af2a9a6a8fcff4ef35f3623b1"
+    },
+    "error_query_error.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "error-query-error-fixture"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "de775c6bc4c6413b96c17c513328bc9b91023d174a23d43c9ea7d48701e3e8a0"
+    },
+    "error_query_inferred_without_classes.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-inferred-without-classes"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "945a1639fb7d3b25945be8f40c23f62bc9e139f4724980994b894de7545c4add"
+    },
+    "error_validation.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "error-validation-bad-request"
+      ],
+      "ignore_paths": [],
+      "sha256": "706527ae8ff333a075494d846bdd58d8dc3f53fa4c2226b8c6914ceb0d992ed1"
+    },
+    "explain_analyze_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "7949678e26a7250e216b51aa13a166a8a406b1def4dda28503e304b1545bc083"
+    },
+    "explain_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "09d181303a9b3bed2914ebd943c8b09d70c9ecbad4cbb731700636069aa8beb6"
+    },
+    "export_owl_ttl_invalid.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "export-owl-ttl-invalid"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "90cde7aa78573276b4202f7889125baeb3745e2169c874b458cb2e99b81ec548"
+    },
+    "geo_search.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "geo-search-radius"
+      ],
+      "ignore_paths": [],
+      "sha256": "311da60a25505a333c4a0977d4579187d7eedb7e5bafeeb1af6d182dda75dbc5"
+    },
+    "geo_search_bad_radius.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "geo-search-bad-radius"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "b97dc63b0ded571780ec8e250d54980af03ceef0d096e173b768c026303b5552"
+    },
+    "geo_search_unknown_collection.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "geo-search-unknown-collection"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "7dd5006542c6450f1417acea32baec67412f1cc1b33fabf445616cd09cb8efdc"
+    },
+    "health_live.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "health-live"
+      ],
+      "ignore_paths": [],
+      "sha256": "eb935edc132a8a88102980637dfee2cc6602558c28af0f893860dcf14c8d75dd"
+    },
+    "health_query.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "health-query"
+      ],
+      "ignore_paths": [],
+      "sha256": "eb935edc132a8a88102980637dfee2cc6602558c28af0f893860dcf14c8d75dd"
+    },
+    "import_owl_format_bad.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "import-owl-format-bad"
+      ],
+      "ignore_paths": [],
+      "sha256": "0103404f5201f21226e1988fef6cd1aad7b8bd2eb69dba2f1f7ba23872e5d694"
+    },
+    "import_owl_preview.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "f141b3f4b1d4fc75d117a15d04ac24449b387a0d5c29fdebbbf5a053ebe1ce74"
+    },
+    "import_owl_preview_diff.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "import-owl-preview-diff"
+      ],
+      "ignore_paths": [],
+      "sha256": "3cb6a56d61b1a503cd1532ebeb1c12e137609b9918841b6abede39094566c829"
+    },
+    "import_owl_preview_diff_truncated.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "import-owl-preview-diff-truncated"
+      ],
+      "ignore_paths": [],
+      "sha256": "0dfffacae03b8c9bab29271ebe7f6be8cd1c79b03d43dddb9c720d58e8243f37"
+    },
+    "import_owl_preview_witnesses.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "import-owl-preview-witnesses"
+      ],
+      "ignore_paths": [],
+      "sha256": "b2dcb36da244959d0e23c10b3380b2c9c4a9c0f8644cd989cebdeb165d0997c1"
+    },
+    "import_owl_turtle_sniff.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "import-owl-turtle-sniff"
+      ],
+      "ignore_paths": [],
+      "sha256": "cef6797f238a31da105e5227ddf8e417dc8a95a90fbcc2f6b97bdb684b40ceb8"
+    },
+    "individual_detail.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "individual-detail-fixture"
+      ],
+      "ignore_paths": [
+        "$.inferred_classes"
+      ],
+      "sha256": "3947684f614db90c5fd3451f25c7971f8928c5b8f11214031a019845fb239c24"
+    },
+    "individual_similar.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "49ac6ef82d7318df9ffdd4018fc53845c77e38c2059f0bfba97c8a4e25c813f4"
+    },
+    "individual_similar_classes.json": {
+      "class": "documentation",
+      "writer": [
+        "classes_on_hits_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "4f8f58ac0360ca151d466838b8a2c2290c1a57100998690f042f9b40c37eb9f9"
+    },
+    "individual_similar_classes_inferred.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "similar-heineken-classes-inferred"
+      ],
+      "ignore_paths": [],
+      "sha256": "d5dc2c12062e8d39a7ae9d873814c7be7b6c85dd2c8fbcbc0bd537954c82f611"
+    },
+    "individual_why.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "individual-why"
+      ],
+      "ignore_paths": [],
+      "sha256": "36b5d0fcd9d3a91d82d68cd87634c0329045d1de01598ed208568d9e1fc43cb9"
+    },
+    "instance_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "c4904e5b575b5639befa0a59321253177e94250a434fc22f5edaecb170f1c38f"
+    },
+    "mappings_list.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "mappings-list"
+      ],
+      "ignore_paths": [],
+      "sha256": "db4b7cceffe14f85503c7d3aff95998d08b3940340cde0768805a7da15e38270"
+    },
+    "metrics_excerpt.txt": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "d8eab7a0b01b103ad5d1b15ccf0be80012f44496d8c44aa179d823ada91c8223"
+    },
+    "ontology_deltas_publish.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "13ed93f7ec1e30da4401b3b5d9dfc5d703d30d80121414dddc6d4632947f2cd7"
+    },
+    "ontology_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "31529212cfb70a7f3a9c4c9aa3e2fb1a7b88fddfa0b5ddf2f3cd1679714b30bc"
+    },
+    "predict_links_error.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "predict-links-no-model"
+      ],
+      "ignore_paths": [],
+      "sha256": "85989806dac7461741674fe2825d5dee6fc5efa9460f58c34e7062611942a5f6"
+    },
+    "preview_delete_class.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "preview-delete-class"
+      ],
+      "ignore_paths": [
+        "$.report.embedding_invalidation_count",
+        "$.report.individuals_reparented"
+      ],
+      "sha256": "6fcca8e8e7860b4ec319e38fcc70d3245a37467a4536d4cace02eddb09d27075"
+    },
+    "properties_response.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "properties-after-enrichment"
+      ],
+      "ignore_paths": [],
+      "sha256": "6c0fbec966b6ebe60e1b8f736721ae0d590d22557273cfecacbdf3e43e84a33c"
+    },
+    "query_aggregate_group_having.json": {
+      "class": "deep-compared",
+      "writer": [],
+      "scenarios": [
+        "query-aggregate-group-having"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "b89ca110e111492ef4d4ccf82b10dc53856b48a8de659cd4cd24fa72206d44c0"
+    },
+    "query_classes.json": {
+      "class": "documentation",
+      "writer": [
+        "classes_on_hits_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "30a2165549c79d3d58377e1eb6b16f08ccf0be3fa79817e40ab18e9cca4d7d19"
+    },
+    "query_classes_inferred.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-classes-inferred"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "484dd6ecee302b0757b4428b923eb0473e5f85573c3df4bfcb2534fb2ec5e957"
+    },
+    "query_response_basic.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-isa-lager-fixture"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "3190b0a13a00a000d9a71e730631c857873be015792f91f77aa7724e5ec621b2"
+    },
+    "query_response_hydrate_true.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "b1c3bb8461a86d2ce0e7bf2ee577499d7b2f8e20b4e4d79eac6b5505c900201a"
+    },
+    "query_response_hydrate_whitelist.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-hydrate-whitelist"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "c665a312f17c32ae8bcccac199aa141df191094c96e5a4e7428e70c136130092"
+    },
+    "query_response_isa_beer.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "e241bd5a2fe23a7eb0857e19446acf7cc2bda819815a4013cc3dcbaa62f93a1b"
+    },
+    "query_response_paginated.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-paginated"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "7fcab9cc12480dce4b93c7a8c228a8d3e334189ce90ea4bce7efc0113c82e5d2"
+    },
+    "query_stats.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "96ef869eaa348216bc9638cd4dd3e2a42eb99e480ca8eb3f0d2198b47a77a343"
+    },
+    "query_stats_reset.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "167c579de9ed36e7d4e064ac56432f04de499080eb59c7420519f72c503f6435"
+    },
+    "query_within_sort_distance.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "query-within-sort-distance"
+      ],
+      "ignore_paths": [
+        "$.elapsed_micros",
+        "$.next_cursor"
+      ],
+      "sha256": "107ebb2592d63adf0eff6e360afd41500e9f4e4c8e42b830f4f7abd4ee0c1b7b"
+    },
+    "ready_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "62908a1a27da90d67df7c6e0f2cb016987d3ec2ce46d7ce7302280680785f53e"
+    },
+    "reasoner_fragment.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "reasoner-fragment"
+      ],
+      "ignore_paths": [],
+      "sha256": "a692f881fe0b51c8f2601f29c556753f2cac276fd250518d356b899153f2e323"
+    },
+    "schema_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "1817288a7ec29d49dc2c77480292f88d13367f5d14ff84a791e51e6626d38328"
+    },
+    "snapshot_response.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "snapshot"
+      ],
+      "ignore_paths": [
+        "$.mutation_gen",
+        "$.timestamp"
+      ],
+      "sha256": "a18ea2520563652c94b50a60122c272f2ab1bd983ff2bbca28ba1cdf88f4cfac"
+    },
+    "txn_begin.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-begin"
+      ],
+      "ignore_paths": [
+        "$.txn_id"
+      ],
+      "sha256": "e8d679afe1b8e258fb9b6fc351d7cff76fb47ce2b82c58651a955b65241fe44a"
+    },
+    "txn_bulk_insert_documents.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-bulk-insert-documents"
+      ],
+      "ignore_paths": [
+        "$.results[*].iri"
+      ],
+      "sha256": "5827fbaaf36e2aba154fe7840e9b07493a23bf3ea85f1e39e37616d8e05ab6da"
+    },
+    "txn_commit.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-commit"
+      ],
+      "ignore_paths": [
+        "$.commit_ts",
+        "$.txn_id"
+      ],
+      "sha256": "18ee66121e14ae2b81eb3b399a4ec5c45616bcdd5f88efd378bb18747cdf4626"
+    },
+    "txn_detail.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "a427d00e1de10ac6deece8bcdded3e97ed3931311232919ed6233adb81b39738"
+    },
+    "txn_error_unknown.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-error-unknown-id"
+      ],
+      "ignore_paths": [
+        "$.error"
+      ],
+      "sha256": "cd7196b3b82ece88616a714ef343381efe0ee5d2c77f7a76e5e037320c805d45"
+    },
+    "txn_rollback.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-rollback"
+      ],
+      "ignore_paths": [
+        "$.txn_id"
+      ],
+      "sha256": "1eded06d2f82bd0fd7389681d5fef0c34b3ca807a47e8e96b8c4a4b67bcb0654"
+    },
+    "txn_rollback_to.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-rollback-to"
+      ],
+      "ignore_paths": [],
+      "sha256": "346f28bf508c86ff2230f6bab14fc1e33925b245b322aed3eb166c7d3b33781d"
+    },
+    "txn_savepoint.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-txn-fixtures.mjs"
+      ],
+      "scenarios": [
+        "txn-savepoint"
+      ],
+      "ignore_paths": [],
+      "sha256": "8cd144591c7ae7d8558f233e741dc3365c6d858fea882174c573f9279df8a992"
+    },
+    "version_response.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "ec93085fe962dd53ae6dfada3e288599339149b1716282bd66bd28c20e606dec"
+    },
+    "why_inconsistency.json": {
+      "class": "documentation",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "7cd6f7b56f6e3320f66566e3faeb29db4a246420ed3653164bfdf996f72038be"
+    },
+    "why_membership.json": {
+      "class": "deep-compared",
+      "writer": [
+        "capture-fixtures.mjs"
+      ],
+      "scenarios": [
+        "why-membership"
+      ],
+      "ignore_paths": [],
+      "sha256": "36b5d0fcd9d3a91d82d68cd87634c0329045d1de01598ed208568d9e1fc43cb9"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "iri": "Heineken"
+    },
+    {
+      "iri": "BudLight"
+    },
+    {
+      "iri": "Corona"
+    }
+  ],
+  "total_count": 3,
+  "elapsed_micros": 0
+}

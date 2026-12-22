@@ -1,0 +1,20 @@
+# Build output and tool caches.
+node_modules/
+vendor/
+dist/
+build/
+target/
+bin/
+obj/
+__pycache__/
+*.pyc
+*.tgz
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.phpunit.cache/
+.php-cs-fixer.cache
+playwright-report/
+test-results/
+.DS_Store

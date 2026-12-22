@@ -1,0 +1,44 @@
+OXID-DB SDK WIRE CONTRACT — NOTICES
+===================================
+
+Copyright (c) 2026 Moonlight Array (Vincent Brand). https://oxiddb.com
+
+
+1. THIS PACKAGE IS MIT-LICENSED
+--------------------------------
+oxiddb-contract (source only; not published to a registry) is released under the MIT License. See the
+`LICENSE` file distributed alongside this NOTICE for the full text.
+
+That is a permissive, OSI-approved licence: you may use this client
+commercially, modify it, redistribute it, and ship it inside closed-source
+products, provided the copyright notice and permission notice are retained.
+
+
+2. THE OXID-DB SERVER IS LICENSED SEPARATELY, AND IS **NOT** MIT
+-----------------------------------------------------------------
+This repository DESCRIBES the wire protocol: fixtures, an OpenAPI bundle and a
+replay harness. It does not contain the server, and it does not license the
+server to you.
+
+The Oxid-DB engine and server are licensed under the
+**PolyForm Noncommercial License 1.0.0**
+<https://polyformproject.org/licenses/noncommercial/1.0.0>.
+
+Under those terms, research, teaching, personal projects, experiments and
+evaluation are permitted with no time limit. **Commercial use of the server —
+including running it in production or offering it as a service — requires a
+separate licence.**
+
+The MIT grant in section 1 covers THIS REPOSITORY'S CONTENTS ONLY. It conveys
+no rights of any kind in the Oxid-DB server, its source code, or its container
+images. Cloning this repository does not grant you a licence to the server, and
+the permissiveness of these fixtures does not extend to it.
+
+Commercial licences and pilots: https://oxiddb.com
+
+
+3. THIRD-PARTY RUNTIME DEPENDENCIES
+------------------------------------
+This repository carries fixtures, an OpenAPI bundle and a scenario harness.
+It declares no third-party runtime dependencies for consumers; the optional
+capture/harness scripts use development-only tooling that is not redistributed.

@@ -1,0 +1,440 @@
+{
+  "_comment": "W8 \u2014 canonical (builder-call -> expected-OxQL) corpus. SINGLE SOURCE OF TRUTH for the fluent query builder across all 7 SDKs. Each SDK ships a drift test that applies every case's `chain` to its builder and asserts the emitted string == `expected_oxql`, byte-for-byte. See QUERY-BUILDER.md for the formatting contract. Any OxQL AST change regenerates this file + re-verifies all 7 builders. v2 (2026-09-13, sdk-sync-00): adds within(field, distance, unit, lat, lon) -> WHERE `?v.field WITHIN <d> <unit> OF (<lat>, <lon>)` and sortDistance(field, lat, lon) -> `SORT DISTANCE(?v.field, (<lat>, <lon>))` (occupies the SORT slot; mutually exclusive with sort()). Units: km | mi | m. Coordinates/distance use the same shortest-round-trip float rule.",
+  "version": 2,
+  "cases": [
+    {
+      "name": "find_isa",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "Beverage"
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A Beverage"
+    },
+    {
+      "name": "find_isa_limit",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "Beer"
+        ],
+        [
+          "limit",
+          5
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A Beer LIMIT 5"
+    },
+    {
+      "name": "find_isa_near_limit",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "Beer"
+        ],
+        [
+          "near",
+          [
+            0.9,
+            0.1,
+            0.5
+          ]
+        ],
+        [
+          "limit",
+          5
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A Beer AND NEAR ?x TO [0.9, 0.1, 0.5] LIMIT 5"
+    },
+    {
+      "name": "find_from_where_float",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "abv",
+          ">",
+          0.5
+        ],
+        [
+          "limit",
+          10
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.abv > 0.5 LIMIT 10"
+    },
+    {
+      "name": "find_from_where_int",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "ibu",
+          ">=",
+          20
+        ],
+        [
+          "limit",
+          100
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.ibu >= 20 LIMIT 100"
+    },
+    {
+      "name": "find_from_where_string",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "style",
+          "=",
+          "IPA"
+        ],
+        [
+          "limit",
+          10
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.style = \"IPA\" LIMIT 10"
+    },
+    {
+      "name": "find_from_where_bool",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "organic",
+          "=",
+          true
+        ],
+        [
+          "limit",
+          10
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.organic = true LIMIT 10"
+    },
+    {
+      "name": "find_from_where_in_list",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "awards"
+        ],
+        [
+          "where",
+          "amount",
+          "IN",
+          [
+            100,
+            500
+          ]
+        ],
+        [
+          "limit",
+          100
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM awards WHERE ?x.amount IN [100, 500] LIMIT 100"
+    },
+    {
+      "name": "find_from_project_sort_offset",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "abv",
+          ">",
+          0.5
+        ],
+        [
+          "project",
+          "name",
+          "abv"
+        ],
+        [
+          "sort",
+          "abv",
+          "DESC"
+        ],
+        [
+          "limit",
+          2
+        ],
+        [
+          "offset",
+          1
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.abv > 0.5 PROJECT name, abv SORT abv DESC LIMIT 2 OFFSET 1"
+    },
+    {
+      "name": "find_aggregate_groupby",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "aggregate",
+          "COUNT(*)",
+          "AVG(abv)"
+        ],
+        [
+          "groupBy",
+          "style"
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers AGGREGATE COUNT(*), AVG(abv) GROUP BY style"
+    },
+    {
+      "name": "find_isa_two_predicates",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "isA",
+          "Beer"
+        ],
+        [
+          "where",
+          "abv",
+          ">",
+          0.5
+        ],
+        [
+          "limit",
+          3
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x IS-A Beer AND ?x.abv > 0.5 LIMIT 3"
+    },
+    {
+      "name": "find_from_within_km",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "places"
+        ],
+        [
+          "within",
+          "location",
+          100,
+          "km",
+          52.37,
+          4.9
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM places WHERE ?x.location WITHIN 100 km OF (52.37, 4.9)"
+    },
+    {
+      "name": "find_from_within_sort_distance",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "places"
+        ],
+        [
+          "within",
+          "location",
+          2.5,
+          "mi",
+          52.37,
+          4.9
+        ],
+        [
+          "project",
+          "name",
+          "location"
+        ],
+        [
+          "sortDistance",
+          "location",
+          52.37,
+          4.9
+        ],
+        [
+          "limit",
+          5
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM places WHERE ?x.location WITHIN 2.5 mi OF (52.37, 4.9) PROJECT name, location SORT DISTANCE(?x.location, (52.37, 4.9)) LIMIT 5"
+    },
+    {
+      "name": "find_isa_within_project",
+      "chain": [
+        [
+          "find",
+          "p"
+        ],
+        [
+          "from",
+          "places"
+        ],
+        [
+          "isA",
+          "City"
+        ],
+        [
+          "within",
+          "location",
+          500,
+          "m",
+          48.86,
+          2.35
+        ],
+        [
+          "project",
+          "name"
+        ]
+      ],
+      "expected_oxql": "FIND ?p FROM places WHERE ?p IS-A City AND ?p.location WITHIN 500 m OF (48.86, 2.35) PROJECT name"
+    },
+    {
+      "name": "where_string_with_embedded_quote",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "brewery",
+          "=",
+          "Brouwerij \"De Halve Maan\""
+        ],
+        [
+          "limit",
+          5
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.brewery = \"Brouwerij \\\"De Halve Maan\\\"\" LIMIT 5"
+    },
+    {
+      "name": "where_string_with_all_five_escapes",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "note",
+          "=",
+          "back\\slash q\"uote nl\nline tab\tsep cr\rret"
+        ],
+        [
+          "limit",
+          1
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.note = \"back\\\\slash q\\\"uote nl\\nline tab\\tsep cr\\rret\" LIMIT 1"
+    },
+    {
+      "name": "in_list_of_strings_escapes_each_element",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "where",
+          "brewery",
+          "IN",
+          [
+            "plain",
+            "has \"quote\""
+          ]
+        ],
+        [
+          "limit",
+          2
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x.brewery IN [\"plain\", \"has \\\"quote\\\"\"] LIMIT 2"
+    }
+  ]
+}

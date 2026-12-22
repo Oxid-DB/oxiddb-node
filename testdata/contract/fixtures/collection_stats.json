@@ -1,0 +1,26 @@
+{
+  "collection": "people",
+  "fields": [
+    {
+      "cardinality": 3,
+      "density": 1,
+      "field_path": "name",
+      "null_count": 0,
+      "total_docs": 3
+    },
+    {
+      "cardinality": 3,
+      "density": 1,
+      "field_path": "score",
+      "null_count": 0,
+      "total_docs": 3
+    },
+    {
+      "cardinality": 1,
+      "density": 0.6666666865348816,
+      "field_path": "manager",
+      "null_count": 0,
+      "total_docs": 3
+    }
+  ]
+}

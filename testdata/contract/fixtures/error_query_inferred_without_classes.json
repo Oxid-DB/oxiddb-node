@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "error": "`inferred` requires `classes` — it refines which classes are reported, it does not request them on its own"
+}

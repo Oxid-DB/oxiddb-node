@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "summary": {
+    "collection": "people",
+    "documents_deleted": 3,
+    "scope": "collection"
+  }
+}

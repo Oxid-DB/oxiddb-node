@@ -1,0 +1,166 @@
+{
+  "checks": {
+    "classes": 18,
+    "classification_budget": null,
+    "classification_budget_exceeded": false,
+    "classification_current": true,
+    "coherent": true,
+    "collections": {
+      "default": {
+        "dimension": 4,
+        "vectors": 20
+      }
+    },
+    "consistent": true,
+    "database_loaded": true,
+    "disk_read_only": false,
+    "durability_poison_errno": null,
+    "durability_poisoned": false,
+    "individuals": 23,
+    "memory": {
+      "admission_driver": "estimate",
+      "admission_state": "ok",
+      "budget_bytes": null,
+      "estimated_bytes": 94402,
+      "reclaimer": "noop",
+      "rss_bytes": 0
+    },
+    "stalled_workers": [],
+    "workers": [
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "checkpoint"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "disk_sampler"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "restore_drill"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": true,
+        "expected_interval_secs": 60,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "gc"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "memory_refresh"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": true,
+        "expected_interval_secs": 1,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "deadlock_detector"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "session_sweep"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": true,
+        "expected_interval_secs": 60,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "idempotency_pruner"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "scrub"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "tls_reload_poll"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": false,
+        "expected_interval_secs": 0,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "tls_reload_signal"
+      },
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": true,
+        "expected_interval_secs": 5,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "metrics_upkeep"
+      }
+    ],
+    "write_admission_hard": false
+  },
+  "degraded": false,
+  "delta_format_version": 2,
+  "format_opened_at": 15,
+  "format_prev_version_blockers": [
+    "pitr_commit_hwm (prod-01 W2)",
+    "rule_set (ClassificationCache, rl-03 §6)"
+  ],
+  "format_prev_version_representable": false,
+  "format_version": 15,
+  "status": "ready",
+  "uptime_seconds": 0,
+  "version": "0.9.19",
+  "wal_format_version": 3
+}

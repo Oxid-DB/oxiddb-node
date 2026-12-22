@@ -1,0 +1,10 @@
+{
+  "coherent": true,
+  "consistent": true,
+  "derived_role_assertions": 0,
+  "ok": true,
+  "unsatisfiable": [],
+  "violation_witnesses": [],
+  "violations": 0,
+  "violations_truncated": false
+}

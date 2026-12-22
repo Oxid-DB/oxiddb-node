@@ -1,0 +1,4 @@
+{
+  "code": "NOT_FOUND",
+  "error": "no spatial index 'location' on collection 'places'"
+}

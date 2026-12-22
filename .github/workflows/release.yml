@@ -1,0 +1,248 @@
+# Release @oxiddb/node to npm from a version tag.
+#
+#   git tag -a v0.9.23 -m "oxd 0.9.23" <commit on main> && git push origin v0.9.23
+#
+# guard -> ci (unit on node 20/22/24 + pack, integration if enabled) -> publish -> github-release
+#
+# - guard: strict-semver tag, tagged commit reachable from origin/main, tag ==
+#   package.json == package-lock.json == src/config.ts SDK_VERSION.
+# - publish: publishes the EXACT tarball built + inspected by ci (no rebuild, no
+#   lifecycle scripts in the job that holds publish credentials). Auth is npm
+#   Trusted Publishing (OIDC) when configured on npmjs.com, else secret NPM_TOKEN
+#   from the `npm` environment. Skips with a warning if the version already exists.
+# - workflow_dispatch: dry run by default (everything except the upload). A real
+#   publish from dispatch is only allowed on a tag ref with dry_run=false.
+# NPM_PUBLISH safety switch: unless the repository variable NPM_PUBLISH is
+# exactly 'true', every run is a dry run (all gates + pack, no upload, no GitHub
+# release). `make release-live` pushes v* tags fleet-wide; this keeps such a tag
+# from publishing before the repo is deliberately armed.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run every gate and stop before publishing
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: guard (tag, branch, version)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      dist_tag: ${{ steps.check.outputs.dist_tag }}
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check tag, ancestry and version sites
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
+        run: |
+          set -euo pipefail
+          pkg="$(node -p "require('./package.json').version")"
+          lock="$(node -p "require('./package-lock.json').version")"
+          lockroot="$(node -p "require('./package-lock.json').packages[''].version")"
+          sdk="$(sed -nE 's/^export const SDK_VERSION = "([^"]+)";.*/\1/p' src/config.ts)"
+          echo "package.json=$pkg package-lock=$lock lock-root=$lockroot SDK_VERSION=$sdk ref=$GITHUB_REF"
+
+          publish=false
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"
+            semver='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+            if ! printf '%s' "$tag" | grep -Eq "$semver"; then
+              echo "::error::tag '$tag' is not strict semver vMAJOR.MINOR.PATCH[-PRERELEASE] (build metadata is not allowed: npm drops it)"
+              exit 1
+            fi
+            version="${tag#v}"
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::tagged commit $GITHUB_SHA is not reachable from origin/main. Merge the release to main first, then tag on main."
+              exit 1
+            fi
+            if [ "$EVENT" = "push" ] || [ "$DRY_RUN" = "false" ]; then publish=true; fi
+            if [ "$publish" = "true" ] && [ "${NPM_PUBLISH:-}" != "true" ]; then
+              echo "::notice::repo variable NPM_PUBLISH is not 'true': dry run only, nothing is published"
+              publish=false
+            fi
+          else
+            if [ "$DRY_RUN" = "false" ]; then
+              echo "::error::a real publish needs a tag ref: gh workflow run release.yml --ref vX.Y.Z -f dry_run=false"
+              exit 1
+            fi
+            tag="v$pkg"
+            version="$pkg"
+            echo "::notice::not a tag ref: dry run of version $pkg, ancestry check skipped"
+          fi
+
+          bad=0
+          for pair in "package.json:$pkg" "package-lock.json:$lock" "package-lock.json packages[\"\"]:$lockroot" "src/config.ts SDK_VERSION:$sdk"; do
+            site="${pair%:*}"; v="${pair##*:}"
+            if [ "$v" != "$version" ]; then
+              echo "::error::$site declares '$v' but the release version is '$version'"
+              bad=1
+            fi
+          done
+          [ "$bad" = 0 ] || { echo "Fix the version upstream in the engine (sdk/oxiddb-nodejs-sdk), re-sync, re-tag."; exit 1; }
+
+          if [[ "$version" == *-* ]]; then prerelease=true; dist_tag=next; else prerelease=false; dist_tag=latest; fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "dist_tag=$dist_tag"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+          echo "release $tag -> @oxiddb/node@$version (dist-tag $dist_tag, prerelease=$prerelease, publish=$publish)"
+
+  ci:
+    name: test
+    needs: guard
+    # Tests against the contract fixtures bundled at the tagged commit
+    # (testdata/contract); no other repository is involved.
+    uses: ./.github/workflows/ci.yml
+    secrets:
+      ENGINE_REPO_TOKEN: ${{ secrets.ENGINE_REPO_TOKEN }}
+
+  publish:
+    name: publish (npm)
+    needs: [guard, ci]
+    # ci succeeds only if unit passed and integration passed or was skipped.
+    if: needs.guard.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@oxiddb/node/v/${{ needs.guard.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing (OIDC) + provenance
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+      DIST_TAG: ${{ needs.guard.outputs.dist_tag }}
+      PUBLIC_REPO: ${{ github.event.repository.visibility == 'public' }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Ensure npm >= 11.5.1 (Trusted Publishing)
+        run: |
+          set -euo pipefail
+          if ! node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)"; then
+            npm install -g npm@11
+          fi
+          npm --version
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: pack
+
+      - name: Verify tarball
+        id: tgz
+        run: |
+          set -euo pipefail
+          tgz="pack/oxiddb-node-${VERSION}.tgz"
+          [ -f "$tgz" ] || { echo "::error::$tgz not found in the ci artifact"; ls -la pack; exit 1; }
+          (cd pack && sha256sum -c SHA256SUMS)
+          v="$(tar -xOzf "$tgz" package/package.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).version))')"
+          [ "$v" = "$VERSION" ] || { echo "::error::tarball is $v, expected $VERSION"; exit 1; }
+          echo "path=$tgz" >> "$GITHUB_OUTPUT"
+
+      - name: Already published?
+        id: exists
+        run: |
+          set -uo pipefail
+          out="$(npm view "@oxiddb/node@${VERSION}" version 2>&1)"; rc=$?
+          if [ $rc -eq 0 ] && [ "$out" = "$VERSION" ]; then
+            echo "::warning::@oxiddb/node@${VERSION} is already on npm (versions are immutable). Skipping publish; the GitHub release step still runs."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif printf '%s' "$out" | grep -q E404; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::could not determine whether ${VERSION} exists on npm: $out"
+            exit 1
+          fi
+
+      - name: npm publish
+        if: steps.exists.outputs.published == 'false'
+        env:
+          # Empty unless the bootstrap token is configured. With a Trusted
+          # Publisher configured on npmjs.com, npm >= 11.5.1 exchanges the OIDC
+          # token first and this is not used.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TGZ: ${{ steps.tgz.outputs.path }}
+        run: |
+          set -euo pipefail
+          args=(--access public --tag "$DIST_TAG" --ignore-scripts)
+          # Provenance needs a PUBLIC source repo; npm errors on a private one.
+          if [ "$PUBLIC_REPO" = "true" ]; then args+=(--provenance); else
+            echo "::warning::repository is private: publishing WITHOUT provenance"
+          fi
+          npm publish "$TGZ" "${args[@]}"
+
+      - name: Verify on registry
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            got="$(npm view "@oxiddb/node@${VERSION}" version 2>/dev/null || true)"
+            if [ "$got" = "$VERSION" ]; then
+              echo "@oxiddb/node@${VERSION} is live"
+              npm view @oxiddb/node dist-tags
+              exit 0
+            fi
+            echo "not visible yet (attempt $i)"; sleep 10
+          done
+          echo "::error::@oxiddb/node@${VERSION} not visible on the registry after 2 minutes"
+          exit 1
+
+  github-release:
+    name: GitHub release
+    needs: [guard, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: pack
+
+      - name: Create or update release ${{ needs.guard.outputs.tag }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.guard.outputs.tag }}
+          PRERELEASE: ${{ needs.guard.outputs.prerelease }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $TAG exists; refreshing assets"
+            gh release upload "$TAG" pack/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            flags=(--verify-tag --generate-notes --title "@oxiddb/node $VERSION")
+            [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+            gh release create "$TAG" pack/* "${flags[@]}" -R "$GITHUB_REPOSITORY" \
+              --notes "npm: https://www.npmjs.com/package/@oxiddb/node/v/$VERSION — tested against oxd $VERSION."
+          fi

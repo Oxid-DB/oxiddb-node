@@ -1,0 +1,100 @@
+name: setup-oxd
+description: >
+  Provision an `oxd` server binary for the Node SDK's contract/integration
+  suites and export OXD_BINARY + OXD_CONTRACT_DIR. Adapted from the engine's
+  inert template (sdk/.github/actions/setup-oxd) for the split-repo layout:
+  the SDK is checked out at <workspace>/sdk and its bundled contract
+  (testdata/contract) is placed at <workspace>/_contract by the local
+  `contract` action, which must run first. Reuses an executable $OXD_BINARY if one is already
+  set; otherwise checks out the private engine repo at `engine-ref` and builds
+  `oxd-cli`. The Node suites self-spawn their own server, so no serve step.
+
+inputs:
+  engine-repo:
+    description: owner/name of the engine repo that provides `oxd-cli`.
+    default: vincentbrand/Oxid-DB
+  engine-ref:
+    description: engine git ref to build. Pass the tag matching the SDK version (v<package.json version>).
+    required: true
+  engine-token:
+    description: Read token for the private engine repo (secret ENGINE_REPO_TOKEN). Not needed if $OXD_BINARY is preset.
+    required: false
+    default: ""
+  contract-dir:
+    description: Absolute path of the contract dir (the `contract` action's `dir` output).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve OXD_CONTRACT_DIR
+      shell: bash
+      env:
+        DIR: ${{ inputs.contract-dir }}
+      run: |
+        set -euo pipefail
+        if [ ! -f "$DIR/seed/seed.sh" ]; then
+          echo "::error::contract fixtures not found at $DIR (expected seed/seed.sh). Run the local 'contract' action (./sdk/.github/actions/contract) before setup-oxd."
+          exit 1
+        fi
+        echo "OXD_CONTRACT_DIR=$DIR" >> "$GITHUB_ENV"
+
+    - name: Reuse a prebuilt oxd if one was provided
+      id: pre
+      shell: bash
+      run: |
+        if [ -n "${OXD_BINARY:-}" ] && [ -x "${OXD_BINARY:-}" ]; then
+          echo "have=1" >> "$GITHUB_OUTPUT"
+          echo "Reusing prebuilt oxd at $OXD_BINARY"
+        else
+          echo "have=0" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check engine token
+      if: steps.pre.outputs.have == '0'
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.engine-token }}
+      run: |
+        if [ -z "$TOKEN" ]; then
+          echo "::error::ENGINE_REPO_TOKEN is not set. The integration tier builds oxd from the private engine repo and needs a read token (or unset vars.OXD_INTEGRATION to skip this tier)."
+          exit 1
+        fi
+
+    - name: Checkout engine (source of oxd-cli)
+      if: steps.pre.outputs.have == '0'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ${{ inputs.engine-repo }}
+        ref: ${{ inputs.engine-ref }}
+        token: ${{ inputs.engine-token }}
+        path: .engine
+        persist-credentials: false
+
+    - name: Rust toolchain
+      if: steps.pre.outputs.have == '0'
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch head (no tags upstream)
+
+    - name: Cargo cache
+      if: steps.pre.outputs.have == '0'
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        workspaces: .engine
+
+    - name: Build oxd-cli
+      if: steps.pre.outputs.have == '0'
+      shell: bash
+      env:
+        # Test-only binary: skip the web UI embed (same as the engine's own CI).
+        OXD_UI_EMBED_OPTIONAL: "1"
+      run: |
+        set -euo pipefail
+        cargo build --release -p oxd-cli --manifest-path .engine/Cargo.toml
+        echo "OXD_BINARY=${GITHUB_WORKSPACE}/.engine/target/release/oxd" >> "$GITHUB_ENV"
+
+    - name: Verify
+      shell: bash
+      run: |
+        echo "OXD_BINARY=$OXD_BINARY"
+        echo "OXD_CONTRACT_DIR=$OXD_CONTRACT_DIR"
+        "$OXD_BINARY" --version || true

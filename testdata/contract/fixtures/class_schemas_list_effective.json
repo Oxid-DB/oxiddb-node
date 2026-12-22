@@ -1,0 +1,116 @@
+{
+  "classified": false,
+  "limit": 300,
+  "offset": 0,
+  "ontology_revision": 2,
+  "schemas": [
+    {
+      "class": "ex#Contact",
+      "effective_fields": [
+        {
+          "from": "ex#Contact",
+          "name": "email",
+          "patterns": [],
+          "required": true,
+          "type": {
+            "base": "string"
+          }
+        }
+      ],
+      "embeddings": [],
+      "own_fields": [
+        {
+          "name": "email",
+          "required": true,
+          "type": {
+            "base": "string"
+          }
+        }
+      ],
+      "parents": []
+    },
+    {
+      "class": "ex#Person",
+      "effective_fields": [
+        {
+          "description": "Full display name",
+          "from": "ex#Person",
+          "name": "name",
+          "patterns": [],
+          "required": true,
+          "type": {
+            "base": "string"
+          }
+        },
+        {
+          "constraints": {
+            "pattern": "^[^@\\s]+@[^@\\s]+$"
+          },
+          "from": "ex#Person",
+          "name": "email",
+          "patterns": [
+            "^[^@\\s]+@[^@\\s]+$"
+          ],
+          "required": false,
+          "type": {
+            "base": "string"
+          }
+        },
+        {
+          "constraints": {
+            "min": 0
+          },
+          "from": "ex#Person",
+          "name": "salary",
+          "patterns": [],
+          "required": false,
+          "type": {
+            "base": "number"
+          },
+          "unit": "USD"
+        }
+      ],
+      "embeddings": [
+        {
+          "collection": "people",
+          "source_fields": [
+            "name"
+          ]
+        }
+      ],
+      "own_fields": [
+        {
+          "description": "Full display name",
+          "name": "name",
+          "required": true,
+          "type": {
+            "base": "string"
+          }
+        },
+        {
+          "constraints": {
+            "pattern": "^[^@\\s]+@[^@\\s]+$"
+          },
+          "name": "email",
+          "required": false,
+          "type": {
+            "base": "string"
+          }
+        },
+        {
+          "constraints": {
+            "min": 0
+          },
+          "name": "salary",
+          "required": false,
+          "type": {
+            "base": "number"
+          },
+          "unit": "USD"
+        }
+      ],
+      "parents": []
+    }
+  ],
+  "total": 2
+}

@@ -1,0 +1,12 @@
+oxdb_backups_total 1
+oxdb_bulk_checkpoint_pending 0
+oxdb_checkpoint_deferred_total{reason="bulk_import_pending"} 0
+oxdb_checkpoint_deferred_total{reason="carry_over_too_large"} 0
+oxdb_checkpoint_deferred_total{reason="delta_bootstrap_in_flight"} 0
+oxdb_checkpoint_deferred_total{reason="full_fold_in_flight"} 0
+oxdb_checkpoints_total 0
+oxdb_classification_budget_exceeded 0
+oxdb_classification_duration_seconds_count 2
+oxdb_classification_duration_seconds_sum 0
+oxdb_classification_duration_seconds{quantile="0"} 0
+oxdb_classification_duration_seconds{quantile="0.5"} 0

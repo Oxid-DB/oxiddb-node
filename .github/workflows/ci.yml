@@ -1,0 +1,135 @@
+# CI for @oxiddb/node. Also the test stage of release.yml (workflow_call).
+#
+# Layout: this repo is checked out at ./sdk. The shared wire contract is
+# bundled in this repo at testdata/contract (written by the SDK control plane's
+# `make sync`); the local `contract` action copies it to the sibling ./_contract
+# and exports OXD_CONTRACT_DIR, because the tests import `../../../_contract/...`
+# (query-builder corpus, harness/run.js). No other repository is checked out
+# for the fixtures.
+#
+# Tiers:
+#   unit         lint, typecheck (src + tests), build, unit tests, pack + tarball
+#                inspection, on every Node major the package claims (engines >=20)
+#   integration  full `npm test` (unit + contract + integration) against a real
+#                oxd built from the private engine at tag v<package version>.
+#                Opt-in: repo variable OXD_INTEGRATION=true + secret ENGINE_REPO_TOKEN.
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      ENGINE_REPO_TOKEN:
+        required: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # The Node leg whose tarball is uploaded and later published by release.yml.
+  PACK_NODE: "22"
+
+jobs:
+  unit:
+    name: unit (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22", "24"]
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sdk
+          persist-credentials: false
+
+      # testdata/contract -> ./_contract (sibling of ./sdk) + OXD_CONTRACT_DIR.
+      - name: Contract fixtures (bundled)
+        uses: ./sdk/.github/actions/contract
+        with:
+          path: sdk
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run typecheck:test
+      - run: npm run build
+      - run: npm run test:unit
+      - run: npm publish --dry-run --access public --tag ci-dry-run
+
+      - name: Pack + inspect tarball
+        if: matrix.node == env.PACK_NODE
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+          node .github/scripts/check-pack.mjs "$RUNNER_TEMP/pack/oxiddb-node-${version}.tgz" "$version"
+          (cd "$RUNNER_TEMP/pack" && sha256sum ./*.tgz | tee SHA256SUMS)
+
+      - name: Upload tarball
+        if: matrix.node == env.PACK_NODE
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/pack/
+          if-no-files-found: error
+          retention-days: 14
+
+  integration:
+    name: integration (live oxd)
+    # Opt-in, and never on fork PRs (they cannot read the secrets).
+    if: >-
+      vars.OXD_INTEGRATION == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: sdk
+          persist-credentials: false
+
+      - name: Contract fixtures (bundled)
+        id: contract
+        uses: ./sdk/.github/actions/contract
+        with:
+          path: sdk
+
+      - name: Engine ref = v<package version>
+        id: ver
+        run: echo "engine_ref=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: ./sdk/.github/actions/setup-oxd
+        with:
+          engine-ref: ${{ steps.ver.outputs.engine_ref }}
+          engine-token: ${{ secrets.ENGINE_REPO_TOKEN }}
+          contract-dir: ${{ steps.contract.outputs.dir }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+
+      - run: npm ci
+      # unit + contract + integration; the suites spawn oxd from $OXD_BINARY and
+      # seed via $OXD_CONTRACT_DIR/seed/seed.sh (both exported by setup-oxd).
+      - run: npm test

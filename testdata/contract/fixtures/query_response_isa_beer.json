@@ -1,0 +1,45 @@
+{
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "iri": "Heineken"
+    },
+    {
+      "iri": "BudLight"
+    },
+    {
+      "iri": "Corona"
+    },
+    {
+      "iri": "PilsnerUrquell"
+    },
+    {
+      "iri": "Staropramen"
+    },
+    {
+      "iri": "Guinness"
+    },
+    {
+      "iri": "ImperialStout"
+    },
+    {
+      "iri": "BrewDogPunkIPA"
+    },
+    {
+      "iri": "Lagunitas"
+    },
+    {
+      "iri": "SierraNevada"
+    },
+    {
+      "iri": "Hoegaarden"
+    },
+    {
+      "iri": "FoundersPorter"
+    }
+  ],
+  "total_count": 12,
+  "elapsed_micros": 0
+}

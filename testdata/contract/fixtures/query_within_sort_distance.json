@@ -1,0 +1,31 @@
+{
+  "cursor_stability": "best_effort",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "distance_m": 0,
+      "fields": {
+        "location": {
+          "lat": 52.37,
+          "lon": 4.9
+        },
+        "name": "Amsterdam"
+      },
+      "iri": "places#0"
+    },
+    {
+      "distance_m": 34552.326920360734,
+      "fields": {
+        "location": {
+          "lat": 52.09,
+          "lon": 5.12
+        },
+        "name": "Utrecht"
+      },
+      "iri": "places#1"
+    }
+  ],
+  "total_count": 2,
+  "elapsed_micros": 0
+}

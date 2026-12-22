@@ -1,0 +1,46 @@
+{
+  "classified": true,
+  "cursor_stability": "stable",
+  "has_more": false,
+  "next_cursor": null,
+  "results": [
+    {
+      "classes": [
+        "Lager"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "iri": "Heineken"
+    },
+    {
+      "classes": [
+        "Lager"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "iri": "BudLight"
+    },
+    {
+      "classes": [
+        "Lager"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "iri": "Corona"
+    }
+  ],
+  "total_count": 3,
+  "elapsed_micros": 0
+}

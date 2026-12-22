@@ -1,0 +1,109 @@
+{
+  "capacity": 1024,
+  "entries": [
+    {
+      "calls": 1,
+      "errors": 0,
+      "fingerprint": "bbeeabe357faf2e4",
+      "last_seen_unix_ms": 0,
+      "max_micros": 0,
+      "mean_micros": 0,
+      "min_micros": 0,
+      "p50_micros": 0,
+      "planned_calls": 1,
+      "rows": 2,
+      "shape": "FIND ?x FROM places WHERE ?x.location WITHIN ? km OF (?, ?) PROJECT name, location SORT DISTANCE(?x.location, (?, ?))",
+      "stages": {
+        "aggregation_micros": 0,
+        "document_micros": 0,
+        "logical_micros": 0,
+        "vector_micros": 0
+      },
+      "total_micros": 0
+    },
+    {
+      "calls": 1,
+      "errors": 0,
+      "fingerprint": "c1a745eb7722aad6",
+      "last_seen_unix_ms": 0,
+      "max_micros": 0,
+      "mean_micros": 0,
+      "min_micros": 0,
+      "p50_micros": 0,
+      "planned_calls": 1,
+      "rows": 3,
+      "shape": "FIND ?x WHERE ?x IS-A Person LIMIT ?",
+      "stages": {
+        "aggregation_micros": 0,
+        "document_micros": 0,
+        "logical_micros": 0,
+        "vector_micros": 0
+      },
+      "total_micros": 0
+    },
+    {
+      "calls": 1,
+      "errors": 1,
+      "fingerprint": "1c0a7e8d7f087f05",
+      "last_seen_unix_ms": 0,
+      "max_micros": 0,
+      "mean_micros": 0,
+      "min_micros": 0,
+      "p50_micros": 0,
+      "planned_calls": 0,
+      "rows": 0,
+      "shape": "FIND ?x WHERE NEAR ?x.default TO [?] LIMIT ?",
+      "stages": {
+        "aggregation_micros": 0,
+        "document_micros": 0,
+        "logical_micros": 0,
+        "vector_micros": 0
+      },
+      "total_micros": 0
+    },
+    {
+      "calls": 2,
+      "errors": 0,
+      "fingerprint": "1cd9a18f873f10be",
+      "last_seen_unix_ms": 0,
+      "max_micros": 0,
+      "mean_micros": 0,
+      "min_micros": 0,
+      "p50_micros": 0,
+      "planned_calls": 2,
+      "rows": 14,
+      "shape": "FIND ?x WHERE ?x IS-A Beer LIMIT ?",
+      "stages": {
+        "aggregation_micros": 0,
+        "document_micros": 0,
+        "logical_micros": 0,
+        "vector_micros": 0
+      },
+      "total_micros": 0
+    },
+    {
+      "calls": 3,
+      "errors": 0,
+      "fingerprint": "e2a64220313a0639",
+      "last_seen_unix_ms": 0,
+      "max_micros": 0,
+      "mean_micros": 0,
+      "min_micros": 0,
+      "p50_micros": 0,
+      "planned_calls": 3,
+      "rows": 9,
+      "shape": "FIND ?x WHERE ?x IS-A Lager LIMIT ?",
+      "stages": {
+        "aggregation_micros": 0,
+        "document_micros": 0,
+        "logical_micros": 0,
+        "vector_micros": 0
+      },
+      "total_micros": 0
+    }
+  ],
+  "evicted_total": 0,
+  "since_unix_ms": 0,
+  "sort": "total_time",
+  "tracked": 5
+}

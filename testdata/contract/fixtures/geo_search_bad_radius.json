@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "error": "radius_m must be finite and non-negative, got -1"
+}

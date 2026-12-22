@@ -1,0 +1,85 @@
+{
+  "coherent": true,
+  "consistent": true,
+  "diff": {
+    "added": [],
+    "added_total": 0,
+    "conservative": false,
+    "edges_added": [],
+    "edges_added_total": 0,
+    "edges_removed": [],
+    "edges_removed_total": 0,
+    "individuals_gaining": 0,
+    "individuals_losing": 3,
+    "max_diff_pairs": 1000,
+    "memberships_added": [],
+    "memberships_added_total": 0,
+    "memberships_removed": [
+      [
+        "BudLight",
+        "AlcoholicBeverage"
+      ],
+      [
+        "BudLight",
+        "Beer"
+      ],
+      [
+        "BudLight",
+        "Beverage"
+      ],
+      [
+        "Corona",
+        "AlcoholicBeverage"
+      ],
+      [
+        "Corona",
+        "Beer"
+      ],
+      [
+        "Corona",
+        "Beverage"
+      ],
+      [
+        "Heineken",
+        "AlcoholicBeverage"
+      ],
+      [
+        "Heineken",
+        "Beer"
+      ],
+      [
+        "Heineken",
+        "Beverage"
+      ]
+    ],
+    "memberships_removed_total": 9,
+    "non_conservative_reason": "the entailment `Lager ⊑ AlcoholicBeverage` is withdrawn",
+    "removed": [
+      [
+        "Lager",
+        "AlcoholicBeverage"
+      ],
+      [
+        "Lager",
+        "Beer"
+      ],
+      [
+        "Lager",
+        "Beverage"
+      ]
+    ],
+    "removed_total": 3,
+    "truncated": false
+  },
+  "ok": true,
+  "reached": {
+    "classes": 18,
+    "derived_facts": 145,
+    "saturation_nodes": 15
+  },
+  "rl_rules": true,
+  "rule_set": 1,
+  "unsatisfiable": [],
+  "violations": [],
+  "violations_truncated": false
+}

@@ -1,0 +1,44 @@
+{
+  "class": "ex#Person",
+  "embeddings": [
+    {
+      "collection": "people",
+      "source_fields": [
+        "name"
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "description": "Full display name",
+      "name": "name",
+      "required": true,
+      "type": {
+        "base": "string"
+      }
+    },
+    {
+      "constraints": {
+        "pattern": "^[^@\\s]+@[^@\\s]+$"
+      },
+      "name": "email",
+      "required": false,
+      "type": {
+        "base": "string"
+      }
+    },
+    {
+      "constraints": {
+        "min": 0
+      },
+      "name": "salary",
+      "required": false,
+      "type": {
+        "base": "number"
+      },
+      "unit": "USD"
+    }
+  ],
+  "ontology_revision": 2,
+  "version": 1
+}

@@ -1,0 +1,482 @@
+{
+  "classes": [
+    "AlcoholicBeverage",
+    "Beverage",
+    "Beer",
+    "Wine",
+    "Spirits",
+    "Lager",
+    "Pilsner",
+    "Stout",
+    "IPA",
+    "WheatBeer",
+    "Porter",
+    "RedWine",
+    "WhiteWine",
+    "Whiskey",
+    "Vodka",
+    "Gin",
+    "Tequila",
+    "Person"
+  ],
+  "classified": true,
+  "deprecated": [],
+  "disjoint_with": [
+    [
+      "Beer",
+      "Spirits"
+    ],
+    [
+      "Beer",
+      "Wine"
+    ],
+    [
+      "Wine",
+      "Spirits"
+    ]
+  ],
+  "individuals": {
+    "Absolut": {
+      "class": "Vodka",
+      "classes": [
+        "Vodka"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "Spirits",
+        "Vodka"
+      ],
+      "label": ""
+    },
+    "Alice": {
+      "class": "Person",
+      "classes": [
+        "Person"
+      ],
+      "collections": [],
+      "has_vector": false,
+      "inferred_classes": [
+        "Person"
+      ],
+      "label": ""
+    },
+    "Bob": {
+      "class": "Person",
+      "classes": [
+        "Person"
+      ],
+      "collections": [],
+      "has_vector": false,
+      "inferred_classes": [
+        "Person"
+      ],
+      "label": ""
+    },
+    "BrewDogPunkIPA": {
+      "class": "IPA",
+      "classes": [
+        "IPA"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "IPA"
+      ],
+      "label": ""
+    },
+    "BudLight": {
+      "class": "Lager",
+      "classes": [
+        "Lager"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "label": ""
+    },
+    "Carol": {
+      "class": "Person",
+      "classes": [
+        "Person"
+      ],
+      "collections": [],
+      "has_vector": false,
+      "inferred_classes": [
+        "Person"
+      ],
+      "label": ""
+    },
+    "Chardonnay": {
+      "class": "WhiteWine",
+      "classes": [
+        "WhiteWine"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "WhiteWine",
+        "Wine"
+      ],
+      "label": ""
+    },
+    "Chianti": {
+      "class": "RedWine",
+      "classes": [
+        "RedWine"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "RedWine",
+        "Wine"
+      ],
+      "label": ""
+    },
+    "Corona": {
+      "class": "Lager",
+      "classes": [
+        "Lager"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "label": ""
+    },
+    "FoundersPorter": {
+      "class": "Porter",
+      "classes": [
+        "Porter"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Porter"
+      ],
+      "label": ""
+    },
+    "Guinness": {
+      "class": "Stout",
+      "classes": [
+        "Stout"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Stout"
+      ],
+      "label": ""
+    },
+    "Heineken": {
+      "class": "Lager",
+      "classes": [
+        "Lager"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "label": ""
+    },
+    "Hendricks": {
+      "class": "Gin",
+      "classes": [
+        "Gin"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "Gin",
+        "Spirits"
+      ],
+      "label": ""
+    },
+    "Hoegaarden": {
+      "class": "WheatBeer",
+      "classes": [
+        "WheatBeer"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "WheatBeer"
+      ],
+      "label": ""
+    },
+    "ImperialStout": {
+      "class": "Stout",
+      "classes": [
+        "Stout"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Stout"
+      ],
+      "label": ""
+    },
+    "JackDaniels": {
+      "class": "Whiskey",
+      "classes": [
+        "Whiskey"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "Spirits",
+        "Whiskey"
+      ],
+      "label": ""
+    },
+    "Lagunitas": {
+      "class": "IPA",
+      "classes": [
+        "IPA"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "IPA"
+      ],
+      "label": ""
+    },
+    "Merlot": {
+      "class": "RedWine",
+      "classes": [
+        "RedWine"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "RedWine",
+        "Wine"
+      ],
+      "label": ""
+    },
+    "PatronSilver": {
+      "class": "Tequila",
+      "classes": [
+        "Tequila"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "Spirits",
+        "Tequila"
+      ],
+      "label": ""
+    },
+    "PilsnerUrquell": {
+      "class": "Pilsner",
+      "classes": [
+        "Pilsner"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Pilsner"
+      ],
+      "label": ""
+    },
+    "Riesling": {
+      "class": "WhiteWine",
+      "classes": [
+        "WhiteWine"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beverage",
+        "WhiteWine",
+        "Wine"
+      ],
+      "label": ""
+    },
+    "SierraNevada": {
+      "class": "IPA",
+      "classes": [
+        "IPA"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "IPA"
+      ],
+      "label": ""
+    },
+    "Staropramen": {
+      "class": "Pilsner",
+      "classes": [
+        "Pilsner"
+      ],
+      "collections": [
+        "default"
+      ],
+      "has_vector": true,
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Pilsner"
+      ],
+      "label": ""
+    }
+  },
+  "subclass_of": [
+    [
+      "AlcoholicBeverage",
+      "Beverage"
+    ],
+    [
+      "Beer",
+      "AlcoholicBeverage"
+    ],
+    [
+      "Gin",
+      "Spirits"
+    ],
+    [
+      "IPA",
+      "Beer"
+    ],
+    [
+      "Lager",
+      "Beer"
+    ],
+    [
+      "Pilsner",
+      "Beer"
+    ],
+    [
+      "Porter",
+      "Beer"
+    ],
+    [
+      "RedWine",
+      "Wine"
+    ],
+    [
+      "Spirits",
+      "AlcoholicBeverage"
+    ],
+    [
+      "Stout",
+      "Beer"
+    ],
+    [
+      "Tequila",
+      "Spirits"
+    ],
+    [
+      "Vodka",
+      "Spirits"
+    ],
+    [
+      "WheatBeer",
+      "Beer"
+    ],
+    [
+      "Whiskey",
+      "Spirits"
+    ],
+    [
+      "WhiteWine",
+      "Wine"
+    ],
+    [
+      "Wine",
+      "AlcoholicBeverage"
+    ]
+  ]
+}

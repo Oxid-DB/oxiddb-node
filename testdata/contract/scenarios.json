@@ -1,0 +1,2109 @@
+[
+  {
+    "id": "health",
+    "request": {
+      "method": "GET",
+      "path": "/health"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": {
+          "status": "ok"
+        }
+      }
+    }
+  },
+  {
+    "id": "auth-config-public-hint",
+    "request": {
+      "method": "GET",
+      "path": "/auth/config"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": {
+          "mode": "disabled",
+          "unauthenticated_admin": true,
+          "mcp_endpoint": null
+        }
+      }
+    }
+  },
+  {
+    "id": "ready-after-classify",
+    "request": {
+      "method": "GET",
+      "path": "/ready"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "metrics-prometheus-shape",
+    "request": {
+      "method": "GET",
+      "path": "/metrics"
+    },
+    "expect": {
+      "status": 200
+    }
+  },
+  {
+    "id": "schema-after-seed",
+    "request": {
+      "method": "GET",
+      "path": "/schema"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "query-isa-lager",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Lager LIMIT 20"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "results": [
+            {
+              "iri": "BudLight"
+            },
+            {
+              "iri": "Corona"
+            },
+            {
+              "iri": "Heineken"
+            }
+          ],
+          "total_count": 3,
+          "has_more": false,
+          "cursor_stability": "stable"
+        },
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "query-bad-oxql",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "this is not OxQL"
+      }
+    },
+    "expect": {
+      "status": 400
+    }
+  },
+  {
+    "id": "classify",
+    "comment": "fix/488: the expected body is `fixtures/classify_response.json`, NOT an inline copy. `body_match` is a deep-EXACT compare in all seven harnesses, so an additive field on /classify (e.g. derived_role_assertions) reds every SDK. Keeping one copy means re-running capture-fixtures.mjs is the whole update.",
+    "request": {
+      "method": "POST",
+      "path": "/classify"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/classify_response.json>"
+      }
+    }
+  },
+  {
+    "id": "individual-why",
+    "comment": "reasoner-why-04 \u2014 GET /individuals/{iri}/_why, the ONLY scenario that has ever exercised the justification envelope (axioms/steps/tier). Read-only (no consistency-scenario risk, unlike the inconsistency case \u2014 see why_inconsistency.json's fixture-map.json binding instead of a scenario here, since that one needs the shared seed to go globally inconsistent and this repo already measured what that does to the per-SDK integration suites on PR #1263). Heineken:Lager\u2291Beer\u2291AlcoholicBeverage is a clean 2-hop chain over seeded data nothing before this scenario mutates.",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/Heineken/_why?class=AlcoholicBeverage"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/individual_why.json>"
+      }
+    }
+  },
+  {
+    "id": "why-membership",
+    "comment": "reasoner-why-04 \u2014 the SAME Heineken:AlcoholicBeverage question as individual-why, through the general POST /why form. Records tier/axioms/conclusion/minimal/complete_set/uncitable for POST /why specifically (G11 compares each operation's own recorded evidence; individual-why only covers GET .../_why). Read-only.",
+    "request": {
+      "method": "POST",
+      "path": "/why",
+      "body": {
+        "kind": "membership",
+        "individual": "Heineken",
+        "class": "AlcoholicBeverage"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/why_membership.json>"
+      }
+    }
+  },
+  {
+    "id": "individual-not-found",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/DoesNotExist"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": {
+          "error": "",
+          "code": "NOT_FOUND"
+        },
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "similar-heineken",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/Heineken/_similar?k=3&collection=default"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "collections-list",
+    "request": {
+      "method": "GET",
+      "path": "/collections"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "query-isa-lager-fixture",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Lager LIMIT 20"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_response_basic.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "collections-list-fixture",
+    "request": {
+      "method": "GET",
+      "path": "/collections"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collections_list.json>"
+      }
+    }
+  },
+  {
+    "id": "individual-detail-fixture",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/Heineken"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/individual_detail.json>",
+        "ignore_paths": [
+          "$.inferred_classes"
+        ],
+        "float_tolerance": 1e-06
+      }
+    }
+  },
+  {
+    "id": "error-not-found-fixture",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/DoesNotExist"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": "<see fixtures/error_not_found.json>"
+      }
+    }
+  },
+  {
+    "id": "class-drift-beer",
+    "comment": "0.9.16 schema-04: `GET /classes/{iri}/_drift` observes the extent against the effective schema. The seed declares no schema, so every map is empty and the chips are 0; `extent: 12` and `classified: true` are the two values that would move if the seed or the reasoner drifted. `ontology_revision` is under `ignore_paths`: it is a monotonic counter of TBox mutations in the serving process, so its value is a function of how many mutating scenarios the harness happened to run first, not of this response's contract. Pinning it made the scenario depend on cross-suite ORDER and red the Java leg at `ontology_revision` 0 vs 4 while six other SDKs passed. The key set is still pinned; `extent` and `classified` \u2014 the two values that actually move if the seed or the reasoner drifts \u2014 are still compared.",
+    "request": {
+      "method": "GET",
+      "path": "/classes/Beer/_drift"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": "<see fixtures/class_drift_beer.json>",
+        "ignore_paths": [
+          "$.ontology_revision"
+        ]
+      }
+    }
+  },
+  {
+    "id": "class-drift-beer-individuals",
+    "comment": "0.9.16 schema-04: `?individuals=true` adds the two member lists behind the chips (`undeclared_individuals`, `missing_required_individuals`), empty here because nothing is declared. Pins that the flag changes the KEY SET, which the un-flagged scenario above must not carry. `ontology_revision` is under `ignore_paths`: it is a monotonic counter of TBox mutations in the serving process, so its value is a function of how many mutating scenarios the harness happened to run first, not of this response's contract. Pinning it made the scenario depend on cross-suite ORDER and red the Java leg at `ontology_revision` 0 vs 4 while six other SDKs passed. The key set is still pinned; `extent` and `classified` \u2014 the two values that actually move if the seed or the reasoner drifts \u2014 are still compared.",
+    "request": {
+      "method": "GET",
+      "path": "/classes/Beer/_drift?individuals=true"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/class_drift_beer_individuals.json>",
+        "ignore_paths": [
+          "$.ontology_revision"
+        ]
+      }
+    }
+  },
+  {
+    "id": "class-drift-unknown-class",
+    "comment": "0.9.16 schema-04: an unknown class is 404 NOT_FOUND (a class with no declaration but with members answers 200 instead).",
+    "request": {
+      "method": "GET",
+      "path": "/classes/NoSuchClass/_drift"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": "<see fixtures/class_drift_unknown_class.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "query-classes-inferred",
+    "comment": "0.9.16 schema-05: top-level `classes: true` adds `classes` (asserted, sorted) to every individual row and `classified` to the envelope; `inferred: true` adds `inferred_classes` (the EL closure, sorted on the wire, so no ignore_paths and no list_order). The un-flagged body is byte-identical to `query-isa-lager-fixture`, which stays untouched.",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Lager LIMIT 20",
+        "classes": true,
+        "inferred": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_classes_inferred.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "query-inferred-without-classes",
+    "comment": "0.9.16 schema-05: `inferred` refines `classes`; alone it is a 400 BAD_REQUEST, not silently ignored.",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Lager LIMIT 20",
+        "inferred": true
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/error_query_inferred_without_classes.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "similar-heineken-classes-inferred",
+    "comment": "0.9.16 schema-05: the same two flags on `GET /individuals/{iri}/_similar`. The three nearest neighbours and their scores are the seed's 4-dim vectors under exact cosine, so they are stable to float_tolerance; `similar-heineken` (un-flagged) stays shape-only.",
+    "request": {
+      "method": "GET",
+      "path": "/individuals/Heineken/_similar?k=3&collection=default&classes=true&inferred=true"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/individual_similar_classes_inferred.json>",
+        "float_tolerance": 1e-06
+      }
+    }
+  },
+  {
+    "id": "class-schemas-list-seed",
+    "comment": "0.9.15 schema-03 route, first deep-compared here: the seed declares no class schema, so the list is empty with the paging envelope (`limit`, `offset`, `total`) and `classified`/`ontology_revision` still present. `ontology_revision` is under `ignore_paths`: it is a monotonic counter of TBox mutations in the serving process, so its value is a function of how many mutating scenarios the harness happened to run first, not of this response's contract. Pinning it made the scenario depend on cross-suite ORDER and red the Java leg at `ontology_revision` 0 vs 4 while six other SDKs passed. The key set is still pinned; `extent` and `classified` \u2014 the two values that actually move if the seed or the reasoner drifts \u2014 are still compared.",
+    "request": {
+      "method": "GET",
+      "path": "/classes/_schemas"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/class_schemas_list_seed.json>",
+        "ignore_paths": [
+          "$.ontology_revision"
+        ]
+      }
+    }
+  },
+  {
+    "id": "class-schema-effective-beer",
+    "comment": "0.9.15 schema-03 route, first deep-compared here: `?effective=true` on a class with no declaration anywhere in its ancestry answers 200 with every list empty, never 404. `ontology_revision` is under `ignore_paths`: it is a monotonic counter of TBox mutations in the serving process, so its value is a function of how many mutating scenarios the harness happened to run first, not of this response's contract. Pinning it made the scenario depend on cross-suite ORDER and red the Java leg at `ontology_revision` 0 vs 4 while six other SDKs passed. The key set is still pinned; `extent` and `classified` \u2014 the two values that actually move if the seed or the reasoner drifts \u2014 are still compared.",
+    "request": {
+      "method": "GET",
+      "path": "/classes/Beer/_schema?effective=true"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/class_schema_effective_beer.json>",
+        "ignore_paths": [
+          "$.ontology_revision"
+        ]
+      }
+    }
+  },
+  {
+    "id": "collection-get-default",
+    "comment": "`GET /collections/{name}` (single-collection detail) was wrapped by no SDK before the 0.9.16 fleet sync. Same row shape as one entry of `collections-list-fixture`, including the `hnsw` block.",
+    "request": {
+      "method": "GET",
+      "path": "/collections/default"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_get_default.json>"
+      }
+    }
+  },
+  {
+    "id": "health-live",
+    "comment": "Liveness probe: 200 `{healthy: true}` whenever the process answers. Wrapped by every SDK since the 0.9.16 fleet sync.",
+    "request": {
+      "method": "GET",
+      "path": "/health/live"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": "<see fixtures/health_live.json>"
+      }
+    }
+  },
+  {
+    "id": "health-query",
+    "comment": "Query-path probe: runs a trivial read through the executor and answers 200 `{healthy: true}` (503 with the same shape when the read path is wedged).",
+    "request": {
+      "method": "GET",
+      "path": "/health/query"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": "<see fixtures/health_query.json>"
+      }
+    }
+  },
+  {
+    "id": "config-get-shape",
+    "comment": "`GET /config` renders the redacted runtime config plus the TOML; the TOML names the bind address of THIS server, so the body is shape-only here.",
+    "request": {
+      "method": "GET",
+      "path": "/config"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "config-plan-empty",
+    "comment": "`POST /config/plan` with no changes is a consistent no-op plan: empty diff, nothing rejected, no violations. Commits nothing, so it is safe anywhere in the order.",
+    "request": {
+      "method": "POST",
+      "path": "/config/plan",
+      "body": {
+        "changes": {}
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/config_plan_empty.json>"
+      }
+    }
+  },
+  {
+    "id": "export-owl-ofn",
+    "comment": "`GET /export/owl?format=ofn` streams OWL Functional Syntax; the seed's bare IRIs are legal there. Status + content type only: the body is a byte stream the harness does not JSON-parse.",
+    "request": {
+      "method": "GET",
+      "path": "/export/owl?format=ofn"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "text/owl-functional"
+      }
+    }
+  },
+  {
+    "id": "export-owl-ttl-invalid",
+    "comment": "`GET /export/owl?format=ttl` on the seed is 422 OWL_EXPORT_INVALID: Turtle needs absolute IRIs and the seed's terms have no scheme. `?base=` or `?on_invalid=skip` turns it into a 200. The message enumerates the 50 offending axioms, so it is ignored.",
+    "request": {
+      "method": "GET",
+      "path": "/export/owl?format=ttl"
+    },
+    "expect": {
+      "status": 422,
+      "body_match": {
+        "value": "<see fixtures/export_owl_ttl_invalid.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "classes-list",
+    "comment": "`GET /classes` (paged class list) was wrapped by no SDK before the 0.9.16 fleet sync; the fixture was documentation-only until then. Taken from the seeded state, before `import-owl-turtle-sniff` adds a class.",
+    "request": {
+      "method": "GET",
+      "path": "/classes"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/classes_list.json>"
+      }
+    }
+  },
+  {
+    "id": "properties-after-enrichment",
+    "request": {
+      "method": "GET",
+      "path": "/properties"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_match": {
+        "value": "<see fixtures/properties_response.json>"
+      }
+    }
+  },
+  {
+    "id": "query-hydrate-whitelist",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Person LIMIT 50",
+        "hydrate": [
+          "name"
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_response_hydrate_whitelist.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "query-paginated",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE ?x IS-A Beer LIMIT 2"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_response_paginated.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "query-aggregate-group-having",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x FROM people AGGREGATE COUNT(*) GROUP BY manager HAVING COUNT(*) > 1 ORDER BY COUNT(*) DESC TOP 5"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_aggregate_group_having.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "list_order": "unordered"
+      }
+    }
+  },
+  {
+    "id": "documents-list",
+    "request": {
+      "method": "GET",
+      "path": "/documents"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/document_collections.json>"
+      }
+    }
+  },
+  {
+    "id": "document-get",
+    "request": {
+      "method": "GET",
+      "path": "/documents/people/Alice"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/document_get.json>"
+      }
+    }
+  },
+  {
+    "id": "document-replace-absent-is-404",
+    "comment": "#1610 \u2014 `PUT /documents/{c}/{id}` with NO `?txn=`. apidx-07 lifted this route out of txn-only on the server, but until #1610 no SDK exposed it outside a transaction, so this family is the contract's FIRST `PUT` of any kind. THIS CASE: the replace is a replace, NOT an upsert \u2014 the handler resolves the target under a read guard BEFORE the write and 404s, creating nothing. The id is absent from the DICTIONARY, so this takes the first of the two 404 branches (`unknown IRI '<id>'`); the second (`document '<id>' not found in collection '<c>'`) needs an IRI that resolves but is not in that collection, and is NOT covered here. Both prove the no-upsert contract. The full body is asserted rather than `ignore_paths`-ed on `$.error`, so the case cannot pass on a 404 raised for some other reason \u2014 and so it does not consume one of the four partial-expectation slots `openapi/gate-g4.mjs` caps. NON-MUTATING, and ordered first so the mutating pair below cannot mask it.",
+    "request": {
+      "method": "PUT",
+      "path": "/documents/people/NoSuchPerson",
+      "body": {
+        "name": "Nobody"
+      }
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": {
+          "error": "unknown IRI 'NoSuchPerson'",
+          "code": "NOT_FOUND"
+        }
+      }
+    }
+  },
+  {
+    "id": "document-replace",
+    "comment": "#1610 \u2014 the AUTOCOMMIT replace itself: `PUT` with the document as the bare body and NO `?txn=`, answered `204`. The ABSENT query string is the whole point \u2014 with `?txn=` this is the txn-scoped route every SDK already had, and the capability under test (one round trip instead of begin/PUT/commit) would not be exercised at all. The body carries no `_iri`: the path segment is the identity, and a body identity that disagreed would be a `400`, so a replace cannot rename. MUTATING \u2014 `document-replace-restore` below puts the seeded document back, so the net state change across this family is zero. Ordered AFTER `document-get` (which fixture-compares the seeded value) and before `collection-schema` / `collection-stats`, whose fixtures the restore leaves untouched; the key set never changes, so the collection's stats are the same either way.",
+    "request": {
+      "method": "PUT",
+      "path": "/documents/people/Alice",
+      "body": {
+        "manager": "Carol",
+        "name": "Alice",
+        "score": 42
+      }
+    },
+    "expect": {
+      "status": 204
+    }
+  },
+  {
+    "id": "document-replace-autocommitted",
+    "comment": "#1610 \u2014 the evidence that the `PUT` above AUTOCOMMITTED, which is the entire claim the issue rested on and had not verified. A `204` alone proves nothing: a write staged in a transaction answers `204` too. This read carries no transaction of its own, so it can only see `score: 42` if the replace was COMMITTED by the time the `PUT` returned. Confirmed live against `oxd` 0.9.21 before this family was written \u2014 there the value also survived killing and restarting the server, so the autocommit is durable and not just visible. NON-MUTATING.",
+    "request": {
+      "method": "GET",
+      "path": "/documents/people/Alice"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "manager": "Carol",
+          "name": "Alice",
+          "score": 42
+        }
+      }
+    }
+  },
+  {
+    "id": "document-replace-restore",
+    "comment": "#1610 \u2014 restores the seeded document so this family is net-zero and every later scenario (and every fixture taken from `people`) sees the state `seed.sh` committed. The body is `fixtures/document_get.json` verbatim. It also makes the pair a differential: same route, same method, same empty query string, different body, and only the replaced field moves \u2014 so a replace that silently merged instead of replacing, or that ignored the body, would leave `score: 42` behind and red the next run.",
+    "request": {
+      "method": "PUT",
+      "path": "/documents/people/Alice",
+      "body": {
+        "manager": "Carol",
+        "name": "Alice",
+        "score": 9
+      }
+    },
+    "expect": {
+      "status": 204
+    }
+  },
+  {
+    "id": "mappings-list",
+    "request": {
+      "method": "GET",
+      "path": "/collections/_map"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/mappings_list.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-schema",
+    "request": {
+      "method": "GET",
+      "path": "/documents/people/_schema"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_schema.json>",
+        "ignore_paths": [
+          "$.schemas"
+        ]
+      }
+    }
+  },
+  {
+    "id": "collection-stats",
+    "request": {
+      "method": "GET",
+      "path": "/documents/people/_stats"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_stats.json>",
+        "float_tolerance": 1e-06
+      }
+    }
+  },
+  {
+    "id": "collection-indexes",
+    "request": {
+      "method": "GET",
+      "path": "/documents/people/_indexes"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_indexes.json>"
+      }
+    }
+  },
+  {
+    "id": "document-get-geo",
+    "comment": "sdk-sync (0.9.7 geo-01): a GeoPoint field is stored as {\"$geo\":{lat,lon}} and echoed VERBATIM by GET /documents/{c}/{id} (compare query-within-sort-distance, where PROJECT flattens it to plain {lat,lon}). places#0 is the seed's auto-generated IRI for Amsterdam.",
+    "request": {
+      "method": "GET",
+      "path": "/documents/places/places%230"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/document_get_geo.json>",
+        "float_tolerance": 1e-09
+      }
+    }
+  },
+  {
+    "id": "collection-create-spatial-index",
+    "comment": "sdk-sync (0.9.7 geo-04): the CLI cannot create a spatial index, so the contract creates it here over HTTP ({field, spatial:true} -> {ok, field, spatial:true, cells}). MUTATING and NOT idempotent (a second create on the same server -> 400 'already exists'); replay from a fresh seed. cells=3 for the three distinct seed points.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/places/_indexes",
+      "body": {
+        "field": "location",
+        "spatial": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_index_create_spatial.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-indexes-spatial",
+    "comment": "GitHub #405 (FIXED): after the spatial create above, GET /collections/places/indexes lists it under `spatial_indexes: [{field_path, cells}]`, a third, ALWAYS-PRESENT array (empty on collections without one, see collection-indexes). cells=3 for the three distinct seed points. All three arrays are key-sorted server-side (the maps are hash maps; fixtures compare positionally).",
+    "request": {
+      "method": "GET",
+      "path": "/documents/places/_indexes"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_indexes_spatial.json>"
+      }
+    }
+  },
+  {
+    "id": "geo-search-radius",
+    "comment": "sdk-sync (0.9.7 geo-03): typed radius/nearest search. 100 km around Amsterdam keeps Amsterdam (0 m) + Utrecht (~34.6 km), drops Paris; `nearest` orders nearest-first, so list_order is preserve (the order IS the contract). distance_m is a haversine float -> float_tolerance.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/places/_search/geo",
+      "body": {
+        "field": "location",
+        "lat": 52.37,
+        "lon": 4.9,
+        "radius_m": 100000,
+        "nearest": 5
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/geo_search.json>",
+        "float_tolerance": 0.001,
+        "list_order": "preserve"
+      }
+    }
+  },
+  {
+    "id": "geo-search-bad-radius",
+    "comment": "Boundary validation (parity with geo-01 ingest): negative / non-finite radius_m, or lat/lon out of range, or an empty field -> 400 BAD_REQUEST before any query runs.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/places/_search/geo",
+      "body": {
+        "field": "location",
+        "lat": 52.37,
+        "lon": 4.9,
+        "radius_m": -1
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/geo_search_bad_radius.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "geo-search-unknown-collection",
+    "comment": "Unknown document collection -> 404 (not 400): SDKs map it to their not-found error. The code was the generic NOT_FOUND until #950 step 1 gave the condition its own DOCUMENT_COLLECTION_NOT_FOUND; the STATUS is unchanged, and this route shares `query_error_to_app_error` with POST /query, so both surfaces answer the one code.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/no-such-collection/_search/geo",
+      "body": {
+        "field": "location",
+        "lat": 52.37,
+        "lon": 4.9,
+        "radius_m": 1000
+      }
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": "<see fixtures/geo_search_unknown_collection.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "query-within-sort-distance",
+    "comment": "sdk-sync (0.9.7 geo-02): the OxQL form of geo-search-radius. Hits carry distance_m; the PROJECTed GeoPoint comes back as plain fields.location = {lat, lon} (no $geo wrapper). SORT DISTANCE(...) orders nearest-first server-side (SORT is real over HTTP since 2026-05-25), so list_order is preserve, NOT unordered.",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x FROM places WHERE ?x.location WITHIN 100 km OF (52.37, 4.90) PROJECT name, location SORT DISTANCE(?x.location, (52.37, 4.90))"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/query_within_sort_distance.json>",
+        "ignore_paths": [
+          "$.next_cursor",
+          "$.elapsed_micros"
+        ],
+        "float_tolerance": 0.001,
+        "list_order": "preserve"
+      }
+    }
+  },
+  {
+    "id": "collection-drop-spatial-index",
+    "comment": "GitHub #405 (FIXED): DELETE /documents/{c}/_indexes/{field}?spatial=true drops ONLY the spatial index on that field path -> 204 (no body). Without the flag the id is tried as a compound name, then a field path, then a spatial path. Ordered AFTER every geo read so those run index-backed. MUTATING and NOT idempotent (see the -missing scenario right after).",
+    "request": {
+      "method": "DELETE",
+      "path": "/documents/places/_indexes/location?spatial=true"
+    },
+    "expect": {
+      "status": 204
+    }
+  },
+  {
+    "id": "collection-indexes-spatial-dropped",
+    "comment": "After the drop the listing is back to three empty arrays; the drop is WAL-durable (server test drop_spatial_index_is_durable_across_reopen).",
+    "request": {
+      "method": "GET",
+      "path": "/documents/places/_indexes"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_indexes_spatial_dropped.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-drop-spatial-index-missing",
+    "comment": "A second drop of the same spatial index -> 404 NOT_FOUND (message text ignored): SDKs map it to their not-found error.",
+    "request": {
+      "method": "DELETE",
+      "path": "/documents/places/_indexes/location?spatial=true"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": "<see fixtures/collection_drop_spatial_index_missing.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "collection-create",
+    "comment": "GitHub #528: POST /collections echoes the SERVER-RESOLVED shape of the new collection - canonical `metric`, applied `quantization`/`cold_f32` and the effective `hnsw` block (#481) - which is exactly what a caller that omitted those fields needs (server test `create_collection_uses_server_defaults`). The request sets ONLY name+dimensions, so the fixture pins the defaults: cosine / none / false / m 16, m_max0 32, ef_construction 200, ef_search 64. MUTATING and NOT idempotent (a second create -> 400 'already exists'); the drop right after restores the seeded collection set, so the pair is re-runnable. apidx-08 (A6 / D31): a create answers 201 with `Location: /collections/{name}` \u2014 a target apidx-08 A1 made real in the same card.",
+    "request": {
+      "method": "POST",
+      "path": "/collections",
+      "body": {
+        "name": "contract_tmp",
+        "dimensions": 4
+      }
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": "<see fixtures/collection_create.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-patch",
+    "comment": "GitHub #598: PATCH /collections/{name} answers `{ok, dimensions, metric}` \u2014 three keys, and the field is `dimensions`, NOT `dim`. The name is only ever in the path, never in the body. This route had NO scenario, which is why the Python SDK could declare `{ok, name, dim, metric}` and no gate see it: `dimensions`-not-`dim` is the single best-known wire trap in this repo and the drift corpus was blind to the one endpoint where it survived. Reshapes the `contract_tmp` collection created just above (4-d cosine -> 8-d l2), so the create/patch/drop triple stays re-runnable and leaves the seeded collection set untouched. MUTATING and idempotent (a second identical PATCH answers the same 200). Note the route refuses the DEFAULT collection with 409 DEFAULT_COLLECTION_EMBEDDER_OWNED \u2014 a named collection is required, which is why this rides on `contract_tmp`.",
+    "request": {
+      "method": "PATCH",
+      "path": "/collections/contract_tmp",
+      "body": {
+        "dimensions": 8,
+        "metric": "l2"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_patch.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-drop",
+    "comment": "GitHub #528: DELETE /collections/{name} answers 200 JSON `{ok, dropped}` (NOT 204), which is why the SDKs return it instead of discarding the body. Drops the collection created above, restoring the seeded collection set.",
+    "request": {
+      "method": "DELETE",
+      "path": "/collections/contract_tmp"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_drop.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-create-hnsw-params",
+    "comment": "GitHub #599: POST /collections accepts optional top-level `m`/`ef_construction` (#481) and echoes the EFFECTIVE build params under `hnsw` -- this pins that the request side is not a no-op (unlike `collection-create` above, which sends neither and pins the server's [hnsw] defaults). MUTATING and NOT idempotent (a second create -> 400 'already exists'); the list + drop right after prove the read side and restore the seeded collection set, so the triple is re-runnable.",
+    "request": {
+      "method": "POST",
+      "path": "/collections",
+      "body": {
+        "name": "contract_tmp_hnsw",
+        "dimensions": 4,
+        "m": 8,
+        "ef_construction": 64
+      }
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": "<see fixtures/collection_create_hnsw_params.json>"
+      }
+    }
+  },
+  {
+    "id": "collections-list-hnsw-params",
+    "comment": "GitHub #599: GET /collections' `hnsw` block reflects the per-collection build params set on create (not just the server defaults `collections-list-fixture` pins above). This is the only scenario that reads the list back with 2 live collections instead of 1, so it is the only one that can see the array's ORDER at all -- which is why it is the one that compares it. GitHub #1201: `list_order: unordered` was REMOVED here and the fixture re-recorded in `name` order. It was added when `GET /collections` rendered a `HashMap` iteration (oxd-vector/store.rs) and really did promise no order; measured, that was a coin flip -- ten captures from ten freshly seeded servers split 5/5 between the two orders. The handler now sorts by `name` (crates/oxd-server/src/handlers/collections.rs), matching every other collection list this server puts on the wire, so the order IS the contract and this deep compare is what replays it against a live server in all seven SDKs. Do NOT restore `list_order` without deleting the sort: an unordered compare here would green a regression that the openapi `getCollections` description and `list_collections_is_sorted_by_name_and_stable` both forbid.",
+    "request": {
+      "method": "GET",
+      "path": "/collections"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collections_list_hnsw_params.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-drop-hnsw-params",
+    "comment": "GitHub #599: drops `contract_tmp_hnsw`, restoring the seeded collection set so the triple above is re-runnable.",
+    "request": {
+      "method": "DELETE",
+      "path": "/collections/contract_tmp_hnsw"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_drop_hnsw_params.json>"
+      }
+    }
+  },
+  {
+    "id": "snapshot",
+    "request": {
+      "method": "GET",
+      "path": "/snapshot"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/snapshot_response.json>",
+        "ignore_paths": [
+          "$.timestamp",
+          "$.mutation_gen"
+        ]
+      }
+    }
+  },
+  {
+    "id": "admin-memory-shape",
+    "request": {
+      "method": "GET",
+      "path": "/admin/memory"
+    },
+    "expect": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "consistency-check",
+    "request": {
+      "method": "POST",
+      "path": "/consistency/check",
+      "body": {}
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/consistency_check.json>"
+      }
+    }
+  },
+  {
+    "id": "reasoner-fragment",
+    "comment": "sdk-sync (0.9.6): the EL fragment report. The beverage seed is fully in-fragment (50/50 axioms, nothing collapsed/dropped/skipped), so no ignore_paths. Ordered BEFORE every ontology-mutating scenario (assert-typed / add-axiom / the Turtle import) because those shift axioms_total.",
+    "request": {
+      "method": "GET",
+      "path": "/reasoner/fragment"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/reasoner_fragment.json>"
+      }
+    }
+  },
+  {
+    "id": "preview-delete-class",
+    "request": {
+      "method": "POST",
+      "path": "/classes/Lager/_preview",
+      "body": {}
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/preview_delete_class.json>",
+        "ignore_paths": [
+          "$.report.individuals_reparented",
+          "$.report.embedding_invalidation_count"
+        ]
+      }
+    }
+  },
+  {
+    "id": "import-owl-preview-witnesses",
+    "comment": "Ordered BEFORE every ontology-mutating scenario (assert-typed / add-axiom / the Turtle import), same discipline as reasoner-fragment just above: this preview merges the OWL body against the CURRENT COMMITTED closure, so `reached`/`counts` would shift if a mutating scenario ran first. rl-04 \u00a71 (lane W2-2) wire-sync audit F1: no captured scenario anywhere produced a non-empty violations/violation_witnesses list, so the published ViolationWitness schema and the SDK models were never exercised against a real witness row \u2014 not even the pre-existing disjoint_classes/individual_in_bottom/unsatisfiable_class shapes. NON-MUTATING: POST /import/owl/_preview merges this OWL/XML body (standard OWL 2 conformance fixtures, conformance/owl-rl/consistency/New-Feature-{NegativeObjectPropertyAssertion,IrreflexiveProperty,NegativeDataPropertyAssertion}-001.owx, combined) against the current committed closure in a clone and reports the verdict; nothing lands. It stages three independent property clashes, one per new rl-04 \u00a71 shape: hasSon(Peter,Meg) + NegativeObjectPropertyAssertion(hasSon,Peter,Meg) -> prp-npa1 (Edge: subject+property+object); marriedTo(Peter,Peter) on an IrreflexiveObjectProperty -> prp-irp (SelfEdge: individual+property); hasAge(Meg,5) + NegativeDataPropertyAssertion(hasAge,Meg,5) -> prp-npa2 (DataEdge: subject+property). consistent:false, coherent:true (ABox-only clashes, no incoherent class).",
+    "request": {
+      "method": "POST",
+      "path": "/import/owl/_preview",
+      "raw_body": "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\"\n     xml:base=\"http://www.w3.org/2002/07/owl#\"\n     xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n     xmlns:xml=\"http://www.w3.org/XML/1998/namespace\"\n     xmlns:xsd=\"http://www.w3.org/2001/XMLSchema#\"\n     xmlns:rdfs=\"http://www.w3.org/2000/01/rdf-schema#\">\n    <Prefix name=\"owl\" IRI=\"http://www.w3.org/2002/07/owl#\"/>\n    <Prefix name=\"rdf\" IRI=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"/>\n    <Prefix name=\"xml\" IRI=\"http://www.w3.org/XML/1998/namespace\"/>\n    <Prefix name=\"xsd\" IRI=\"http://www.w3.org/2001/XMLSchema#\"/>\n    <Prefix name=\"rdfs\" IRI=\"http://www.w3.org/2000/01/rdf-schema#\"/>\n    <Declaration>\n        <ObjectProperty IRI=\"http://example.org/hasSon\"/>\n    </Declaration>\n    <Declaration>\n        <ObjectProperty IRI=\"http://example.org/marriedTo\"/>\n    </Declaration>\n    <Declaration>\n        <DataProperty IRI=\"http://example.org/hasAge\"/>\n    </Declaration>\n    <Declaration>\n        <NamedIndividual IRI=\"http://example.org/Peter\"/>\n    </Declaration>\n    <Declaration>\n        <NamedIndividual IRI=\"http://example.org/Meg\"/>\n    </Declaration>\n    <!-- prp-npa1: an Edge witness (subject, property, object) -->\n    <ObjectPropertyAssertion>\n        <ObjectProperty IRI=\"http://example.org/hasSon\"/>\n        <NamedIndividual IRI=\"http://example.org/Peter\"/>\n        <NamedIndividual IRI=\"http://example.org/Meg\"/>\n    </ObjectPropertyAssertion>\n    <NegativeObjectPropertyAssertion>\n        <ObjectProperty IRI=\"http://example.org/hasSon\"/>\n        <NamedIndividual IRI=\"http://example.org/Peter\"/>\n        <NamedIndividual IRI=\"http://example.org/Meg\"/>\n    </NegativeObjectPropertyAssertion>\n    <!-- prp-irp: a SelfEdge witness (individual, property) -->\n    <ObjectPropertyAssertion>\n        <ObjectProperty IRI=\"http://example.org/marriedTo\"/>\n        <NamedIndividual IRI=\"http://example.org/Peter\"/>\n        <NamedIndividual IRI=\"http://example.org/Peter\"/>\n    </ObjectPropertyAssertion>\n    <IrreflexiveObjectProperty>\n        <ObjectProperty IRI=\"http://example.org/marriedTo\"/>\n    </IrreflexiveObjectProperty>\n    <!-- prp-npa2: a DataEdge witness (subject, property) -->\n    <DataPropertyAssertion>\n        <DataProperty IRI=\"http://example.org/hasAge\"/>\n        <NamedIndividual IRI=\"http://example.org/Meg\"/>\n        <Literal datatypeIRI=\"http://www.w3.org/2001/XMLSchema#integer\">5</Literal>\n    </DataPropertyAssertion>\n    <NegativeDataPropertyAssertion>\n        <DataProperty IRI=\"http://example.org/hasAge\"/>\n        <NamedIndividual IRI=\"http://example.org/Meg\"/>\n        <Literal datatypeIRI=\"http://www.w3.org/2001/XMLSchema#integer\">5</Literal>\n    </NegativeDataPropertyAssertion>\n</Ontology>\n",
+      "content_type": "application/xml"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/import_owl_preview_witnesses.json>"
+      }
+    }
+  },
+  {
+    "id": "import-owl-preview-diff",
+    "comment": "rl-09 TODO 3 \u2014 `SubsumptionDiff` is the rl- series' headline deliverable and, before these four cases, NOTHING validated it: its schema declares 17 required properties plus two conditional ones, and `grep -rln individuals_gaining test/ sdk/ web-next/` returned 0 hits. G4 validates only captured fixtures, `crates/oxd-server/tests/openapi_conformance.rs` never probes `_preview`, and `test/golden/wire-baseline.json`'s preview entries are all 400s. Between these four, every property is recorded with a MEANINGFUL value and all three values of the `conservative` tri-state are exercised \u2014 an empty array validates against `type: array` trivially, so a recorded `[]` is not coverage. NON-MUTATING (the preview applies to a clone; `/consistency/check` is a read-only dry run) and additive on existing surfaces: no new route, no new query parameter, no edition gate (rl-00 \u00a77-G ruling). ORDERED BEFORE every ontology-mutating scenario, same discipline as `import-owl-preview-witnesses` above: the diff is taken against the CURRENT COMMITTED closure, so a mutating scenario running first would shift it. THIS CASE: the uncapped diff. `edges_added` is NON-EMPTY (two DERIVED rows) and `conservative` is `true` \u2014 an arm `Conservativity::evaluate` can only reach by presenting a `NotTruncated` token, so it is unreachable from a capped diff by construction rather than by review. \u26a0\ufe0f THE BARE IRIs ARE DELIBERATE and the two 'no scheme and no base was supplied' warnings in the recorded body are the point, not a mistake. `seed.sh` drives the `oxd` CLI, which interns BARE terms (`GET /ontology` answers [\"AlcoholicBeverage\", \"Beer\", \u2026]; `GET /properties` answers `manager`). A document using absolute IRIs therefore names nothing the seed committed, and its diff would be a self-contained upload compared against nothing \u2014 which would not test that the diff is taken against COMMITTED state at all. The bare spelling is what reaches `manager(Alice, Carol)` / `manager(Bob, Carol)`, so `SubObjectPropertyOf(manager reportsTo)` makes CR7 DERIVE `reportsTo(Alice, Carol)` and `reportsTo(Bob, Carol)`: two rows in `edges_added` over edges this upload did not supply.",
+    "request": {
+      "method": "POST",
+      "path": "/import/owl/_preview?diff=true",
+      "raw_body": "Ontology(<http://ex.org/rl09diff>\nDeclaration(ObjectProperty(<manager>))\nDeclaration(ObjectProperty(<reportsTo>))\nSubObjectPropertyOf(<manager> <reportsTo>)\n)\n",
+      "content_type": "text/plain"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/import_owl_preview_diff.json>"
+      }
+    }
+  },
+  {
+    "id": "import-owl-preview-diff-truncated",
+    "comment": "rl-09 G6 \u2014 the SAME proposal as `import-owl-preview-diff`, capped at one pair per list, so the tri-state lands on its third value: `truncated: true`, `conservative: null`, and `unknown_reason` saying why. `conservative: null` is NOT \"no\": a consumer that narrows this field to a boolean (treating null as falsy) turns \"we cannot tell\" into \"nothing moved\", which is the opposite of the honest answer the field exists to give. `edges_added_total` stays 2 while `edges_added` holds 1, so the reader is told the scale as well as the verdict's absence. `?max_diff_pairs` is a pre-existing parameter (prod-05 W5), not a new one.",
+    "request": {
+      "method": "POST",
+      "path": "/import/owl/_preview?diff=true&max_diff_pairs=1",
+      "raw_body": "Ontology(<http://ex.org/rl09diff>\nDeclaration(ObjectProperty(<manager>))\nDeclaration(ObjectProperty(<reportsTo>))\nSubObjectPropertyOf(<manager> <reportsTo>)\n)\n",
+      "content_type": "text/plain"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/import_owl_preview_diff_truncated.json>"
+      }
+    }
+  },
+  {
+    "id": "consistency-check-diff",
+    "comment": "prod-05 W5 / rl-09 G6 \u2014 `POST /consistency/check`'s `diff: true` form, which no scenario had ever recorded: the plain gate form (`consistency-check` above) emits none of `reached`, `diff`, `rl_rules` or `rule_set`, so all four were declared against no evidence and three of them were carrying `conditional` waivers in `openapi/response-field-waivers.json`. Recording the branch is the honest fix the waiver file itself prescribes, and it DELETES those waivers rather than re-wording them. Also the `conservative: false` arm: `Stout \u2291 Lager` is a new entailment between names that ALREADY EXIST, so `non_conservative_reason` names it and `individuals_gaining` / `memberships_added` are non-empty. Non-mutating: a speculative clone is classified and discarded.",
+    "request": {
+      "method": "POST",
+      "path": "/consistency/check",
+      "body": {
+        "diff": true,
+        "assertions": [
+          {
+            "kind": "subclass",
+            "sub": "Stout",
+            "sup": "Lager"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/consistency_check_diff.json>"
+      }
+    }
+  },
+  {
+    "id": "consistency-check-diff-retract",
+    "comment": "prod-05 W5 \u2014 the WITHDRAWAL direction of the diff. `retract_subclass` is the only assertion kind that can SHRINK a closure, so it is the only way `removed`, `removed_total`, `memberships_removed`, `memberships_removed_total` and `individuals_losing` are ever recorded as anything but zero/empty; the other three cases record them as `[]` / `0`, which validates against the schema trivially and proves nothing. Retracting `Lager \u2291 Beer` withdraws three subsumptions and nine memberships across three individuals. Non-mutating: nothing is retracted for real \u2014 this is the preview of a schema migration, which is what the diff is for.",
+    "request": {
+      "method": "POST",
+      "path": "/consistency/check",
+      "body": {
+        "diff": true,
+        "assertions": [
+          {
+            "kind": "retract_subclass",
+            "sub": "Lager",
+            "sup": "Beer"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/consistency_check_diff_retract.json>"
+      }
+    }
+  },
+  {
+    "id": "predict-links-no-model",
+    "request": {
+      "method": "POST",
+      "path": "/predict-links",
+      "body": {
+        "model": "default",
+        "head": "Heineken",
+        "relation": "brewedBy",
+        "top_k": 5
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/predict_links_error.json>"
+      }
+    },
+    "comment": "\u26a0\ufe0f This scenario sent `k: 5`. `/predict-links` has never had a `k` field \u2014 it is `top_k` \u2014 and the server used to ignore the unknown key, so the scenario passed while testing something it did not mean. apidx-03's `deny_unknown_fields` (D23) turned that into a `400 UNKNOWN_FIELD` and exposed it. Fixed to `top_k`. #1037 \u2014 `capture-fixtures.mjs` was NOT fixed at the same time and kept sending `k`, so the CAPTURE and the SCENARIO drifted apart: a re-run recorded the server's `UNKNOWN_FIELD` answer into the fixture this scenario diffs, which would have frozen the original mistake into the golden. Capture request corrected; `$.error` is no longer ignored either, because the message is a static format string (`crates/oxd-server/src/handlers/train.rs`) interpolating only the `model` this scenario sends \u2014 so \"no trained model named `default`\" is now pinned, not just the `BAD_REQUEST` code."
+  },
+  {
+    "id": "error-validation-bad-request",
+    "request": {
+      "method": "POST",
+      "path": "/actions/add-axiom",
+      "body": {
+        "kind": "bogus"
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/error_validation.json>"
+      }
+    },
+    "comment": "#1037 \u2014 `$.error` USED TO BE under `ignore_paths`, and that single line is why this fixture could go three releases stale on a body all seven SDKs 'deep-compare': the envelope is only `{code, error}`, so ignoring `$.error` left the comparison pinning `code: \"BAD_REQUEST\"` and nothing else \u2014 and the drift was entirely inside the message, which gained `subclass_some`, `chain` and `transitive`. The message is a STATIC format string (`crates/oxd-server/src/handlers/reasoning.rs`, `unknown axiom kind ...`) whose only interpolation is the `kind` this scenario itself sends, so there is nothing run-dependent to ignore. Now compared, which makes the accepted-axiom-kind list a contract."
+  },
+  {
+    "id": "error-query-error-fixture",
+    "comment": "#950 step 1: the request used to be `FIND ?x WHERE ?x FROBNICATE Beer`, an unknown-IRI condition that shared the generic QUERY_ERROR with everything else the executor could refuse. It now answers its own `UNKNOWN_IRI`, so this scenario was repointed at a `DimensionMismatch` (a 2-element vector against the seeded 4-dim `default` collection) to keep pinning the genuine catch-all rather than silently become a test of one specific code. The replay runs against a live server, so the request \u2014 not just the fixture \u2014 had to change.",
+    "request": {
+      "method": "POST",
+      "path": "/query",
+      "body": {
+        "query": "FIND ?x WHERE NEAR ?x.default TO [1.0, 0.0] LIMIT 3"
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/error_query_error.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "import-owl-format-bad",
+    "comment": "sdk-sync (0.9.7): POST /import/owl?format=<hint> accepts owx|owl|xml|ofn|obo|omn|ttl|nt; anything else -> 400 BAD_REQUEST BEFORE the body is parsed (nothing imported, so this is non-mutating). The message is pinned: it is the discoverable list of accepted hints. Omit ?format= for content sniffing (see import-owl-turtle-sniff).",
+    "request": {
+      "method": "POST",
+      "path": "/import/owl?format=bogus",
+      "raw_body": "@prefix : <http://example.org/> .\n",
+      "content_type": "text/turtle"
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": "<see fixtures/import_owl_format_bad.json>"
+      }
+    }
+  },
+  {
+    "id": "error-unprocessable-malformed-body",
+    "request": {
+      "method": "POST",
+      "path": "/insert",
+      "body": {
+        "bogus": true
+      }
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": {
+          "code": "UNKNOWN_FIELD"
+        },
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    },
+    "comment": "apidx-03 (F3): axum's own rejection used to escape as a bare `422 text/plain` with no `code` at all. It now goes through the error envelope as a `400` with a machine-readable `code`. apidx-11b CORRECTED the expected code from `MISSING_FIELD` to `UNKNOWN_FIELD`: this scenario's comment used to claim serde reports the missing `individual` before the unknown key, which was true only while `InsertRequest` was non-strict. Card 03 added `deny_unknown_fields` to it, and a denying struct rejects the unknown key FIRST \u2014 it never gets far enough to notice the missing one. Verified over HTTP, not inferred. `error-missing-required-field` below pins the other half so the pair fixes the PRECEDENCE, not just one code. The scenario id keeps \"unprocessable\" only so a reader can find it in git history."
+  },
+  {
+    "id": "error-missing-required-field",
+    "request": {
+      "method": "POST",
+      "path": "/insert",
+      "body": {}
+    },
+    "expect": {
+      "status": 400,
+      "body_match": {
+        "value": {
+          "code": "MISSING_FIELD",
+          "error": "missing field `individual` at line 1 column 2"
+        }
+      }
+    },
+    "comment": "apidx-11b: the other half of the precedence pair above. An EMPTY body has no unknown key to trip `deny_unknown_fields`, so serde reaches the absent required field and the envelope is `MISSING_FIELD`. Without this scenario, correcting the sibling to `UNKNOWN_FIELD` would have left the fleet with NO coverage of `MISSING_FIELD` at all, and a future regression that answered `UNKNOWN_FIELD` for everything would replay green. Pinned in FULL rather than with `ignore_paths`: the G4 ceiling allows five partial expectations and this would have been the sixth. That ceiling is correct \u2014 a partial expectation silently leaves schema coverage \u2014 and unlike the sibling above, whose message enumerates every accepted field and churns whenever one is added, the missing-field message for an EMPTY body names one field and one column."
+  },
+  {
+    "id": "backup-permitted-on-loopback",
+    "comment": "snapimport-00 \u2014 the single-file (legacy) backup response reports the anti-silent-loss fields (format/partial/dropped). The seed is fully capturable by a legacy backup, so partial=false and dropped=[]. Recorded as a FIXTURE rather than an inline body (prod-07 W2): an inline expectation with ignore_paths is unvalidatable by gate G4, which is how the declared 200 schema went four fields short \u2014 including the two ignored here \u2014 without anything noticing. ignore_paths still absorbs the volatile values at replay; the fixture carries every key.",
+    "request": {
+      "method": "POST",
+      "path": "/backup",
+      "body": {
+        "name": "snap1"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/backup_response.json>",
+        "ignore_paths": [
+          "$.size",
+          "$.timestamp"
+        ]
+      }
+    }
+  },
+  {
+    "id": "action-assert-typed",
+    "comment": "Ordered last: appends a (duplicate) class assertion; no later scenario reads the ontology.",
+    "request": {
+      "method": "POST",
+      "path": "/actions/assert-typed",
+      "body": {
+        "individual": "Guinness",
+        "class": "Stout"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/action_assert_typed.json>"
+      }
+    }
+  },
+  {
+    "id": "action-add-axiom",
+    "comment": "Ordered late: appends a (duplicate) subclass axiom; no later scenario reads the ontology. (The txn + admin blocks below are the true tail; admin-reset is absolutely last.)",
+    "request": {
+      "method": "POST",
+      "path": "/actions/add-axiom",
+      "body": {
+        "kind": "subclass",
+        "sub": "Lager",
+        "sup": "Beer"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/action_add_axiom.json>"
+      }
+    }
+  },
+  {
+    "id": "action-add-axiom-subproperty",
+    "comment": "reasoner-09: the role-hierarchy kind (SubObjectPropertyOf sub \u2291 sup). Ordered beside action-add-axiom in the no-later-ontology-reader tail; same response fixture (committed + provenance).",
+    "request": {
+      "method": "POST",
+      "path": "/actions/add-axiom",
+      "body": {
+        "kind": "subproperty",
+        "sub": "brewedBy",
+        "sup": "producedBy"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/action_add_axiom.json>"
+      }
+    }
+  },
+  {
+    "id": "action-add-axiom-chain",
+    "comment": "reasoner-09 chain family: the length-2 role-chain kind (SubObjectPropertyOf(ObjectPropertyChain(distributedBy, ownedBy)) \u2291 distributedBy \u2014 a beer distributed by a company owned by a group is distributed by the group). `chain` carries exactly two IRIs (longer \u2192 400). Roles unused by the beer TBox, so it commits; same response fixture as the other add-axiom kinds.",
+    "request": {
+      "method": "POST",
+      "path": "/actions/add-axiom",
+      "body": {
+        "kind": "chain",
+        "chain": [
+          "distributedBy",
+          "ownedBy"
+        ],
+        "sup": "distributedBy"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/action_add_axiom.json>"
+      }
+    }
+  },
+  {
+    "id": "action-add-axiom-transitive",
+    "comment": "reasoner-09 chain family: the transitivity kind (TransitiveObjectProperty(ownedBy), stored as the self-chain ownedBy \u2218 ownedBy \u2291 ownedBy exactly as the OWL importer desugars it). `property` names the role; unused by the beer TBox, so it commits.",
+    "request": {
+      "method": "POST",
+      "path": "/actions/add-axiom",
+      "body": {
+        "kind": "transitive",
+        "property": "ownedBy"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/action_add_axiom.json>"
+      }
+    }
+  },
+  {
+    "id": "import-owl-turtle-sniff",
+    "comment": "sdk-sync (0.9.7): raw Turtle body with NO ?format= hint -> the server sniffs the content (the request Content-Type is ignored on the wire). MUTATING: adds one class (http://example.org/bev#CraftBeer under a full-IRI Beer, unrelated to the seeded bare `Beer`), so it sits in the no-later-ontology-reader tail after add-axiom and before the txn block; it also leaves /ready reporting classification_current:false. The OntologyID warning is a stable parser artefact.",
+    "request": {
+      "method": "POST",
+      "path": "/import/owl",
+      "raw_body": "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix : <http://example.org/bev#> .\n:CraftBeer a owl:Class ; rdfs:subClassOf :Beer .\n",
+      "content_type": "text/turtle"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/import_owl_turtle_sniff.json>"
+      }
+    }
+  },
+  {
+    "id": "collection-entities-default",
+    "comment": "colview-01: browse a vector collection's members (IRI + label), paginated. next_cursor is an opaque, seed-dependent base64 term id.",
+    "request": {
+      "method": "GET",
+      "path": "/collections/default/_entities?limit=5"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/collection_entities.json>",
+        "ignore_paths": [
+          "$.next_cursor"
+        ]
+      }
+    }
+  },
+  {
+    "id": "txn-begin",
+    "comment": "acid-02 /txn family (stateful). Transaction ids are NOT deterministic \u2014 autocommit writes share the counter \u2014 so this begin CAPTURES its id into {txnA}; every step below interpolates it. This txn is fully rolled back, leaving no trace. apidx-08 (A6 / D31): `POST /txn` answers 201 with `Location: /txn/{id}`, which apidx-08 A8 made a real target.",
+    "request": {
+      "method": "POST",
+      "path": "/txn"
+    },
+    "capture": {
+      "txnA": "$.txn_id"
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": "<see fixtures/txn_begin.json>",
+        "ignore_paths": [
+          "$.txn_id"
+        ]
+      }
+    }
+  },
+  {
+    "id": "txn-insert",
+    "comment": "apidx-07 row 7: the mirror is gone. `POST /insert?txn={id}` is the same operation in the caller's transaction. The AUTOCOMMIT body and response won \u2014 the field is `individual` (not `iri`) and the answer is `{ok:true}` (not `{term}`, a raw internal Term id that was on the wire by accident).",
+    "request": {
+      "method": "POST",
+      "path": "/insert?txn={txnA}",
+      "body": {
+        "individual": "TxnAle",
+        "class": "Beer"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true
+        }
+      }
+    }
+  },
+  {
+    "id": "txn-savepoint",
+    "request": {
+      "method": "POST",
+      "path": "/txn/{txnA}/_savepoint"
+    },
+    "capture": {
+      "sp": "$.savepoint"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/txn_savepoint.json>"
+      }
+    }
+  },
+  {
+    "id": "txn-insert-document",
+    "comment": "apidx-07 row 8: the mirror wrapped the document in `{collection, document}`; the collection is in the path and the body IS the document. 201 + `Location` on a create (apidx-08 A6). The response carries the resolved IRI \u2014 captured for the delete below, replacing the raw `{term}` the mirror returned. \u26a0\ufe0f The `_iri` is explicit on purpose: a synthesized IRI is `{collection}#{n}`, and every port of this harness substitutes a captured value into the path VERBATIM \u2014 an unencoded `#` would start a URL fragment. A captured value used in a path must be URL-safe.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/people?txn={txnA}",
+      "body": {
+        "name": "Dave",
+        "score": 3,
+        "_iri": "DaveDoc"
+      }
+    },
+    "capture": {
+      "docIri": "$.iri"
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "collection": "people",
+          "iri": "DaveDoc"
+        }
+      }
+    }
+  },
+  {
+    "id": "txn-bulk-insert-documents",
+    "request": {
+      "method": "POST",
+      "path": "/documents/people/_bulk?txn={txnA}",
+      "body": {
+        "documents": [
+          {
+            "name": "Eve",
+            "score": 1
+          },
+          {
+            "name": "Frank",
+            "score": 2
+          }
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/txn_bulk_insert_documents.json>",
+        "ignore_paths": [
+          "$.results[*].iri"
+        ]
+      }
+    },
+    "comment": "apidx-07 row 11: `POST /documents/{c}/_bulk?txn={id}`. The AUTOCOMMIT response shape won \u2014 `inserted` / `upserts`, not the mirror's `inserted_count` / `upsert_count`. The per-row `iri`s are synthesized from the collection's `next_local_id` and so depend on every earlier write in the run \u2014 ignored; the counts and the row count are the contract."
+  },
+  {
+    "id": "txn-delete-document",
+    "comment": "apidx-07 row 10: addressed by the document's IRI in the path (captured above), not by a raw integer Term \u2014 that identifier is off the wire. 204, and a document that is not there is a `404`, not a `200 {existed:false}`.",
+    "request": {
+      "method": "DELETE",
+      "path": "/documents/people/{docIri}?txn={txnA}"
+    },
+    "expect": {
+      "status": 204
+    }
+  },
+  {
+    "id": "txn-batch-delete-documents",
+    "comment": "#982: POST /documents/{c}/_delete?txn={id} \u2014 the batch delete that pays the axiom-store pass ONCE for a whole id set, instead of once per id. Placed INSIDE txnA, so the `txn-rollback-to` / `txn-rollback` below put Alice and Bob back and no later scenario sees a shorter `people`. Both are seeded into a collection mapped with `auto_type: true`, so each delete also retracts its individual \u2014 `retracted: 2` is that batched retraction's own count, and it is 0 on an unmapped collection. `NoSuchPerson` is deliberate: a batch reports an absent id in `missing` and still answers 200, because the id list for a sparse subset normally comes from a query that may have raced a concurrent delete, and failing the whole call would make the route unusable for the case it exists for.",
+    "request": {
+      "method": "POST",
+      "path": "/documents/people/_delete?txn={txnA}",
+      "body": {
+        "ids": [
+          "Alice",
+          "NoSuchPerson",
+          "Bob"
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "collection": "people",
+          "requested": 3,
+          "deleted": 2,
+          "retracted": 2,
+          "missing": [
+            "NoSuchPerson"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "txn-rollback-to",
+    "comment": "Partial rollback to the savepoint \u2014 undoes the insert-document + bulk + delete above; the TxnAle insert survives.",
+    "request": {
+      "method": "POST",
+      "path": "/txn/{txnA}/_rollback-to/{sp}"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/txn_rollback_to.json>"
+      }
+    }
+  },
+  {
+    "id": "txn-rollback",
+    "comment": "Full rollback of the txn \u2014 undoes everything, releases locks. Leaves the seed pristine.",
+    "request": {
+      "method": "POST",
+      "path": "/txn/{txnA}/_rollback"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/txn_rollback.json>",
+        "ignore_paths": [
+          "$.txn_id"
+        ]
+      }
+    }
+  },
+  {
+    "id": "txn-begin-committed",
+    "comment": "Opens a second txn (captured as {txnB}) that will COMMIT \u2014 exercising the durable commit marker + the {ok:true}/{existed:false} mutator shapes. Only a duplicate axiom is committed, so it is idempotent on the seed.",
+    "request": {
+      "method": "POST",
+      "path": "/txn"
+    },
+    "capture": {
+      "txnB": "$.txn_id"
+    },
+    "expect": {
+      "status": 201
+    }
+  },
+  {
+    "id": "txn-subclass",
+    "comment": "apidx-07 row 1: identical body, identical response \u2014 only the URL changed. The cheapest possible demonstration of what the collapse did.",
+    "request": {
+      "method": "POST",
+      "path": "/subclass?txn={txnB}",
+      "body": {
+        "sub": "Lager",
+        "sup": "Beer"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true
+        }
+      }
+    }
+  },
+  {
+    "id": "txn-unregister-mapping-miss",
+    "comment": "apidx-07 row 13: `DELETE /collections/_map/{collection}?txn={id}`. A collection with no mapping is a `404` \u2014 the mirror answered `200 {existed:false}`, which made \"nothing to do\" indistinguishable from \"done\" at the status line.",
+    "request": {
+      "method": "DELETE",
+      "path": "/collections/_map/no-such-collection?txn={txnB}"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": {
+          "code": "NOT_FOUND"
+        },
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "txn-commit",
+    "request": {
+      "method": "POST",
+      "path": "/txn/{txnB}/_commit"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/txn_commit.json>",
+        "ignore_paths": [
+          "$.txn_id",
+          "$.commit_ts"
+        ]
+      }
+    }
+  },
+  {
+    "id": "txn-error-unknown-id",
+    "comment": "Operating on an unknown / already-settled txn id -> 404 NOT_FOUND envelope (volatile message ignored).",
+    "request": {
+      "method": "POST",
+      "path": "/txn/999999/_rollback"
+    },
+    "expect": {
+      "status": 404,
+      "body_match": {
+        "value": "<see fixtures/txn_error_unknown.json>",
+        "ignore_paths": [
+          "$.error"
+        ]
+      }
+    }
+  },
+  {
+    "id": "entity-upsert-gate-veto",
+    "request": {
+      "method": "POST",
+      "path": "/entities",
+      "body": {
+        "iri": "ContractClash",
+        "classes": [
+          "Beer",
+          "Wine"
+        ],
+        "gate": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": false,
+          "committed": false,
+          "consistent": false,
+          "coherent": true,
+          "violations": [
+            {
+              "individual": "ContractClash",
+              "class_a": "Beer",
+              "class_b": "Wine",
+              "reason": "individual belongs to two disjoint classes"
+            }
+          ],
+          "unsatisfiable": []
+        }
+      }
+    },
+    "comment": "apidx-11b \u2014 THE scenario whose absence caused four SDKs to mistype `violations`. `POST /entities` had no fixture at all, so each SDK's only coverage was a unit test whose MOCK returned `\"violations\": 1` \u2014 a count the server has never sent. Go and .NET therefore could not DECODE a gate rejection at all (hard type error), Java could not decode a SUCCESS either (`asserted` is counts, not lists), and Node/Web/Python merely lied to their type checkers. Beer and Wine are disjoint in the seed, so this is HTTP 200 with `ok:false` \u2014 the veto is a verdict, not an error. It writes nothing, which is why it is ordered before the two that do."
+  },
+  {
+    "id": "entity-upsert",
+    "request": {
+      "method": "POST",
+      "path": "/entities",
+      "body": {
+        "iri": "ContractEntity",
+        "classes": [
+          "Beer"
+        ],
+        "gate": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "iri": "ContractEntity",
+          "asserted": {
+            "classes": 1,
+            "properties": 0,
+            "vector": false
+          },
+          "committed": true
+        }
+      }
+    },
+    "comment": "apidx-11b \u2014 the accepted counterpart. `asserted` holds COUNTS of what was written (`classes: 1`), not an echo of the values; Java's model declared `List<String> classes` and so failed to decode every success. `committed: true` appears only because `gate: true` was sent \u2014 an ungated success omits the field entirely, and inside `?txn=` it is `false` meaning *staged*, not *refused*."
+  },
+  {
+    "id": "entity-upsert-resulting-classes",
+    "request": {
+      "method": "POST",
+      "path": "/entities",
+      "body": {
+        "iri": "ContractEntity",
+        "classes": [
+          "Lager"
+        ],
+        "resulting_classes": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "iri": "ContractEntity",
+          "asserted": {
+            "classes": 1,
+            "properties": 0,
+            "vector": false
+          },
+          "resulting_classes": [
+            "Beer",
+            "Lager"
+          ]
+        }
+      }
+    },
+    "comment": "#1232 \u2014 the opt-in `resulting_classes`, and the only scenario in this corpus whose expectation is only satisfiable by a server that MERGED. It deliberately re-writes `ContractEntity`, which the `entity-upsert` scenario immediately above created as `Beer`: this call asserts `Lager` alone, so `asserted.classes` is `1` while `resulting_classes` is BOTH. That disagreement is the whole feature \u2014 `POST /entities` unions the classes it is given with the ones already asserted and retracts nothing, and before this field the reply was byte-identical under merge and replace (which cost a downstream correctness bug: an edited workflow step ended up a member of two action classes at once, so for a reasoner both policies' premises matched). An expectation echoing the request's own `classes` back would pass under replace semantics too and pin nothing. ORDER-DEPENDENT on its predecessor by design, like the `/txn/*` scenarios. The ABSENT-by-default half needs no scenario of its own: `entity-upsert` above is an exact `deepEqual` with no `ignore_paths` and carries no `resulting_classes` key, so an unconditional emit reds it in all seven SDKs. The array is LEXICALLY SORTED \u2014 the server answers it through the same `asserted_classes_of` that `GET /individuals/{iri}` uses \u2014 so no `list_order` relaxation is needed and none is wanted: an unordered set replayed by seven SDKs is a flake generator."
+  },
+  {
+    "id": "entities-batch-upsert",
+    "request": {
+      "method": "POST",
+      "path": "/entities/batch",
+      "body": {
+        "entities": [
+          {
+            "iri": "ContractBatchA",
+            "classes": [
+              "Beer"
+            ]
+          },
+          {
+            "iri": "ContractBatchB",
+            "classes": [
+              "Wine"
+            ]
+          }
+        ],
+        "atomic": true
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "inserted": 2,
+          "errors": [],
+          "results": [
+            {
+              "index": 0,
+              "iri": "ContractBatchA",
+              "ok": true
+            },
+            {
+              "index": 1,
+              "iri": "ContractBatchB",
+              "ok": true
+            }
+          ],
+          "results_truncated": false
+        }
+      }
+    },
+    "comment": "apidx-11b \u2014 the batch shape, also unfixtured until now. `errors` is a list of `\"<iri>: <message>\"` STRINGS (empty here) and `results` carries one row per entity with its `index`. Two different classes so the pair cannot trip the disjointness gate that the veto scenario above deliberately does."
+  },
+  {
+    "id": "collection-create-contract-multivec-a",
+    "comment": "schema-06 \u2014 the FIRST of two purpose-made vector collections for the multi-vector write below. \u26a0\ufe0f A CONTRACT SCENARIO MUST NOT CHANGE THE SEED'S COLLECTION VECTOR COUNTS. The first draft of this block wrote its second vector straight into the shared seeded `default` collection, taking it from 20 vectors to 21, and red three sdk-fleet legs (go/dotnet/java) \u2014 because each of those runs its INTEGRATION suite after the whole replay against the same server and pins the seed count absolutely: `sdk/oxiddb-golang-sdk/contract_test.go:474`, `sdk/oxiddb-dotnet-sdk/.../IntegrationTests.cs:505`, `sdk/oxiddb-java-sdk/.../IntegrationTest.java:291`. nodejs and web assert it too (`test/contract/sdk-shapes.test.ts`) against their own freshly seeded server. Verifying that no later SCENARIO reads a count is NOT sufficient: the per-SDK integration suites are a second, unlinked surface. So this block creates BOTH of its target collections and drops BOTH, and never writes a vector into `default`. MUTATING and NOT idempotent (a second create -> 400 'already exists'); the drop below restores the seeded collection set, so the block is re-runnable. Ordered here, after every `GET /collections` / `GET /schema` read, so no list fixture sees a second live collection. The expectation is INLINE AND COMPLETE rather than a fixture ref: `openapi/gate-g4.mjs`'s PARTIAL_CEILING is saturated at 4, so an inline body carrying `ignore_paths` would red G4; name and dimensions aside it is `collection_create.json`'s shape, i.e. the server-resolved defaults.",
+    "request": {
+      "method": "POST",
+      "path": "/collections",
+      "body": {
+        "name": "contract_multivec_a",
+        "dimensions": 4
+      }
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "name": "contract_multivec_a",
+          "dimensions": 4,
+          "metric": "cosine",
+          "quantization": "none",
+          "cold_f32": false,
+          "hnsw": {
+            "m": 16,
+            "m_max0": 32,
+            "ef_construction": 200,
+            "ef_search": 64
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "collection-create-contract-multivec-b",
+    "comment": "schema-06 \u2014 the SECOND target, deliberately 8-DIMENSIONAL against its sibling's 4. With two collections of the SAME width a `vectors[]` write that collapsed or swapped its targets would still answer 200, so the differing width is what makes the next scenario discriminate. Also purpose-made and dropped below; see the sibling's comment for why nothing may be written into `default`.",
+    "request": {
+      "method": "POST",
+      "path": "/collections",
+      "body": {
+        "name": "contract_multivec_b",
+        "dimensions": 8
+      }
+    },
+    "expect": {
+      "status": 201,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "name": "contract_multivec_b",
+          "dimensions": 8,
+          "metric": "cosine",
+          "quantization": "none",
+          "cold_f32": false,
+          "hnsw": {
+            "m": 16,
+            "m_max0": 32,
+            "ef_construction": 200,
+            "ef_search": 64
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "entities-multi-vector",
+    "comment": "schema-06 \u2014 `POST /entities` writes ONE individual into N vector collections in ONE transaction, through the new `vectors[]` array of explicit `{collection, values|text}` targets. THE THING TO READ HERE IS `asserted.vectors`: a `collection \u2192 outcome` map emitted ONLY when the request carried a `vectors` KEY, which is why `entity-upsert` above keeps its exact prior bytes \u2014 that conditionality is what lets this card add a door without touching a scenario all seven SDKs deep-compare with no `ignore_paths`. The two targets are the purpose-made collections created above, at DIFFERENT WIDTHS (4 and 8), so each `values` array is valid against its own collection alone and a collapsed target resolution is a 400 rather than a silent pass. Outcome tokens are `values` | `text` | `skipped:no_embedder`; the last is a 200, not an error, because #628 already settled that for the singular `{vector:{text}}` form on this same door. The contract fixture configures no embedder, so both targets here are `values` and the `text` / skipped paths are pinned in the Rust suite instead. Ungated, so `committed` is absent. The individual `ContractMultiVec` outlives the block (as `ContractEntity` and `ContractBatchA|B` do) \u2014 nothing on the live surface pins an individual, class, collection or dictionary-term count; vectors in `default` are the one thing that is pinned, and this writes none.",
+    "request": {
+      "method": "POST",
+      "path": "/entities",
+      "body": {
+        "iri": "ContractMultiVec",
+        "classes": [
+          "Beer"
+        ],
+        "vectors": [
+          {
+            "collection": "contract_multivec_a",
+            "values": [
+              0.1,
+              0.2,
+              0.3,
+              0.4
+            ]
+          },
+          {
+            "collection": "contract_multivec_b",
+            "values": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8
+            ]
+          }
+        ]
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "iri": "ContractMultiVec",
+          "asserted": {
+            "classes": 1,
+            "properties": 0,
+            "vector": true,
+            "vectors": {
+              "contract_multivec_a": "values",
+              "contract_multivec_b": "values"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "collection-drop-contract-multivec-a",
+    "comment": "schema-06 \u2014 drops the 4-d target, sweeping the vector `entities-multi-vector` wrote into it and restoring the seeded collection set so the block is re-runnable.",
+    "request": {
+      "method": "DELETE",
+      "path": "/collections/contract_multivec_a"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "dropped": "contract_multivec_a"
+        }
+      }
+    }
+  },
+  {
+    "id": "collection-drop-contract-multivec-b",
+    "comment": "schema-06 \u2014 drops the 8-d target. With both gone, the replay leaves `default` holding exactly its 20 seeded vectors, which is what the three live SDK integration suites assert.",
+    "request": {
+      "method": "DELETE",
+      "path": "/collections/contract_multivec_b"
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": {
+          "ok": true,
+          "dropped": "contract_multivec_b"
+        }
+      }
+    }
+  },
+  {
+    "id": "admin-compact",
+    "comment": "fable-06 online paged-store compaction. before/after/reclaimed bytes + the compacted flag vary by build (paged vs in-memory document store), so only the ok envelope is asserted.",
+    "request": {
+      "method": "POST",
+      "path": "/admin/compact",
+      "body": {}
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/admin_compact.json>",
+        "ignore_paths": [
+          "$.before_bytes",
+          "$.after_bytes",
+          "$.reclaimed_bytes",
+          "$.compacted"
+        ]
+      }
+    }
+  },
+  {
+    "id": "admin-reset-collection",
+    "comment": "ux-04: DESTRUCTIVE \u2014 empties the 'people' document collection (3 docs). Ordered ABSOLUTELY LAST; no later scenario may read 'people'.",
+    "request": {
+      "method": "POST",
+      "path": "/admin/reset",
+      "body": {
+        "scope": "collection",
+        "collection": "people"
+      }
+    },
+    "expect": {
+      "status": 200,
+      "body_match": {
+        "value": "<see fixtures/admin_reset.json>"
+      }
+    }
+  }
+]

@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "error": "unknown ?format=bogus; expected one of owx|owl|xml, ofn, obo, omn, ttl, nt (or omit for auto-detect). RDF/XML is not supported."
+}

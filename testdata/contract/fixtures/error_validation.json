@@ -1,0 +1,4 @@
+{
+  "code": "BAD_REQUEST",
+  "error": "unknown axiom kind `bogus` (expected `subclass`, `subclass_some`, `disjoint`, `equivalent`, `subproperty`, `chain`, or `transitive`)"
+}

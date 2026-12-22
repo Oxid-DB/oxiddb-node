@@ -1,0 +1,16 @@
+{
+  "asserted_axioms": 0,
+  "ok": true,
+  "ontology_revision": 3,
+  "warnings": [
+    {
+      "code": "ref.unknownClass",
+      "field": "badge",
+      "level": "warning",
+      "message": "schema.issue.ref.unknownClass",
+      "params": {
+        "target": "ex#Unknown"
+      }
+    }
+  ]
+}

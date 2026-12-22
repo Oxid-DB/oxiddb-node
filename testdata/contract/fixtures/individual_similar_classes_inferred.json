@@ -1,0 +1,46 @@
+{
+  "classified": true,
+  "collection": "default",
+  "reference": "Heineken",
+  "results": [
+    {
+      "classes": [
+        "Porter"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Porter"
+      ],
+      "iri": "FoundersPorter",
+      "score": 0.9909999966621399
+    },
+    {
+      "classes": [
+        "Lager"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Lager"
+      ],
+      "iri": "BudLight",
+      "score": 0.9900000095367432
+    },
+    {
+      "classes": [
+        "Stout"
+      ],
+      "inferred_classes": [
+        "AlcoholicBeverage",
+        "Beer",
+        "Beverage",
+        "Stout"
+      ],
+      "iri": "ImperialStout",
+      "score": 0.9879999756813049
+    }
+  ]
+}

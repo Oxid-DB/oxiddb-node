@@ -1,0 +1,19 @@
+{
+  "annotations_added": 0,
+  "axiom_annotations_dropped": 0,
+  "axioms_added": 1,
+  "checkpoint": "immediate",
+  "classes_added": 1,
+  "data_properties_added": 0,
+  "edges_added": 0,
+  "edges_skipped": 0,
+  "individuals_added": 0,
+  "individuals_skipped": 0,
+  "iris_unresolved": 0,
+  "language_tags_dropped": 0,
+  "namespaces_distinct": 1,
+  "ok": true,
+  "warnings": [
+    "1 axiom(s) of unsupported type were skipped and do not affect reasoning: [OntologyID×1]."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "collection": "people",
+  "indexes_built": 0,
+  "inserted": 2,
+  "ok": true,
+  "results": [
+    {
+      "index": 0,
+      "iri": "<ignored>",
+      "ok": true
+    },
+    {
+      "index": 1,
+      "iri": "<ignored>",
+      "ok": true
+    }
+  ],
+  "results_truncated": false,
+  "upserts": 0
+}

@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "consistent": true,
+  "coherent": true,
+  "violations": [],
+  "violations_truncated": false,
+  "unsatisfiable": [],
+  "reached": {
+    "derived_facts": 157,
+    "saturation_nodes": 15,
+    "classes": 18
+  },
+  "budget": {
+    "max_derived_facts": null,
+    "max_millis": null
+  },
+  "rl_rules": true,
+  "rule_set": 1,
+  "counts": {
+    "classes_added": 0,
+    "individuals_added": 0,
+    "axioms_added": 1,
+    "edges_added": 0,
+    "data_properties_added": 0,
+    "annotations_added": 0,
+    "individuals_skipped": 0,
+    "edges_skipped": 0,
+    "iris_unresolved": 2,
+    "axiom_annotations_dropped": 0,
+    "language_tags_dropped": 0,
+    "namespaces_distinct": 0
+  },
+  "warnings": [
+    "1 axiom(s) of unsupported type were skipped and do not affect reasoning: [OntologyID×1].",
+    "IRI 'manager' has no scheme and no base was supplied — it will not match absolute IRIs (e.g. 'urn:code:class:manager'). Re-import with ?base= or add xml:base to the document.",
+    "IRI 'reportsTo' has no scheme and no base was supplied — it will not match absolute IRIs (e.g. 'urn:code:class:reportsTo'). Re-import with ?base= or add xml:base to the document."
+  ],
+  "diff": {
+    "added": [],
+    "removed": [],
+    "added_total": 0,
+    "removed_total": 0,
+    "individuals_gaining": 0,
+    "individuals_losing": 0,
+    "truncated": false,
+    "max_diff_pairs": 1000,
+    "memberships_added": [],
+    "memberships_removed": [],
+    "memberships_added_total": 0,
+    "memberships_removed_total": 0,
+    "edges_added": [
+      [
+        "Alice",
+        "reportsTo",
+        "Carol"
+      ],
+      [
+        "Bob",
+        "reportsTo",
+        "Carol"
+      ]
+    ],
+    "edges_removed": [],
+    "edges_added_total": 2,
+    "edges_removed_total": 0,
+    "conservative": true
+  }
+}

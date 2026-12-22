@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "dry_run": true,
+  "consistent": true,
+  "coherent": true,
+  "violations": [],
+  "violations_truncated": false,
+  "unsatisfiable": [],
+  "reached": {
+    "derived_facts": 156,
+    "saturation_nodes": 15,
+    "classes": 20
+  },
+  "budget": {
+    "max_derived_facts": null,
+    "max_millis": null
+  },
+  "rl_rules": true,
+  "rule_set": 1,
+  "counts": {
+    "classes_added": 1,
+    "individuals_added": 0,
+    "axioms_added": 1,
+    "edges_added": 0,
+    "data_properties_added": 0,
+    "annotations_added": 0,
+    "individuals_skipped": 0,
+    "edges_skipped": 0,
+    "iris_unresolved": 0,
+    "axiom_annotations_dropped": 0,
+    "language_tags_dropped": 0,
+    "namespaces_distinct": 1
+  },
+  "warnings": [
+    "1 axiom(s) of unsupported type were skipped and do not affect reasoning: [OntologyID×1]."
+  ]
+}

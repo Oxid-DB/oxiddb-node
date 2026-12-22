@@ -1,0 +1,26 @@
+{
+  "annotations": {},
+  "class": "Lager",
+  "classes": [
+    "Lager"
+  ],
+  "data_properties": {},
+  "inferred_classes": [
+    "AlcoholicBeverage",
+    "Beer",
+    "Beverage",
+    "Lager"
+  ],
+  "inferred_object_properties": {},
+  "iri": "Heineken",
+  "label": "",
+  "object_properties": {},
+  "vectors": {
+    "default": [
+      0.6575958728790283,
+      0.32879793643951416,
+      0.16439896821975708,
+      0.6575958728790283
+    ]
+  }
+}

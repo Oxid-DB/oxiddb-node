@@ -1,0 +1,16 @@
+{
+  "approximate": false,
+  "class": "Beer",
+  "classified": true,
+  "extent": 12,
+  "individuals": {
+    "missing_required": 0,
+    "with_undeclared": 0
+  },
+  "missing_required": {},
+  "missing_vector": {},
+  "namespace_mismatch": [],
+  "ontology_revision": 0,
+  "undeclared": {},
+  "violations": {}
+}

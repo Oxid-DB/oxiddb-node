@@ -1,0 +1,11 @@
+{
+  "collection": "places",
+  "compound_indexes": [],
+  "field_indexes": [],
+  "spatial_indexes": [
+    {
+      "cells": 3,
+      "field_path": "location"
+    }
+  ]
+}
