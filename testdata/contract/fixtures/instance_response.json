@@ -1,16 +1,41 @@
 {
-  "edition": "community",
-  "version": "0.9.23",
+  "version": "0.9.27",
   "build": {
     "commit": "<ignored>",
     "date": "<ignored>"
   },
   "licence": {
-    "state": "not_applicable",
+    "state": "valid",
+    "mode": "licensed",
+    "reason": null,
     "message": null,
     "expected_path": null,
     "days_remaining": null,
-    "url": null,
-    "limits_check": null
+    "upload_allowed": false,
+    "package": "dev-full",
+    "limits": {
+      "max_cores": null,
+      "max_nodes": null,
+      "max_entities": null,
+      "max_collections": null,
+      "max_users": null,
+      "max_tokens": null
+    },
+    "usage": {
+      "collections": 3,
+      "cores": 0,
+      "entities": 26,
+      "nodes": null,
+      "tokens": 0,
+      "users": 0
+    },
+    "warnings": []
+  },
+  "features": {
+    "users": true,
+    "training": true,
+    "embedders": true,
+    "backup": true,
+    "surface": true
   }
 }

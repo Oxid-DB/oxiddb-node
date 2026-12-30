@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Oxid-DB HTTP API",
-    "description": "The program-facing JSON API of Oxid-DB: a neurosymbolic database that keeps an\nOWL 2 ontology, a vector index and a document store behind one query language.\n\nThis document describes the CURRENT, UNVERSIONED surface. The `apiver-` series\nmoves every path below under `/v1`; until then a path here is exactly the path\nthe server serves.\n\nCoverage is honest, not aspirational: apidx-01 ships paths, methods,\nparameters, security and status codes, all gated against the running router.\nRequest and response schemas arrive in apidx-10. An operation without a schema\nis one nobody has described yet, not one that takes no body.\n\n### Ambient refusals \u2014 four statuses no operation declares\n\nFour statuses are answered by a server LAYER rather than by an operation, so\nthey are deliberately absent from every `responses` block and a caller must\nhandle them everywhere (issue 1380). Each carries the normal `{error, code}`\nenvelope, and each is budgeted by the operator, not by the request:\n\n* `413 PAYLOAD_TOO_LARGE` \u2014 the body exceeded `[server.limits].max_body_mb`\n  (default `32` MiB; `0` disables the cap). Possible on **any** request with a\n  body. Chunk, do not retry.\n* `408 REQUEST_TIMEOUT` \u2014 the request exceeded\n  `[server.limits].request_timeout_secs` (default `30` s; `0` disables the\n  layer). Possible on any route except the bulk / maintenance routes that are\n  deliberately outside the timeout. Distinct from the `408 QUERY_TIMEOUT` that\n  `POST /query`, `POST /explain` and `POST /explain/analyze` declare themselves:\n  that one is the executor's own per-query deadline.\n* `503 UNAVAILABLE` / `503 OVERLOADED` \u2014 the request is DEFERRED, with\n  `Retry-After: 1`: the memory governor refuses expensive reads (`/query`,\n  `/export`) at its hard watermark and the reasoner routes (`/classify`,\n  `/consistency/check`, `/why`, `/config/plan`) at its soft one (issue 1714),\n  or the `max_concurrent_queries` permits are all held, or a write lock was\n  contended past its timeout, or the admission queue is full. Retry.\n* `507 RESOURCE_EXHAUSTED` \u2014 the memory governor's hard admission state refuses\n  every write while reads keep serving. Possible on any unsafe method.\n\nThe full statement of each, including which layer produces it and what the\nexceptions are, is in `components/responses`: `PayloadTooLarge`,\n`RequestTimeout`, `ServiceUnavailable` and `ResourceExhausted`. The first three\nare referenced by no operation at all \u2014 that is what \"ambient\" means here, and\nit is on purpose.\n(`ResourceExhausted` *is* referenced, for its other arm: the `[reasoner]`\n`max_derived_facts` closure budget, which a classifying operation really can\nstate.)\n",
-    "version": "0.9.24",
+    "description": "The program-facing JSON API of Oxid-DB: a neurosymbolic database that keeps an\nOWL 2 ontology, a vector index and a document store behind one query language.\n\nThis document describes the CURRENT, UNVERSIONED surface. The `apiver-` series\nmoves every path below under `/v1`; until then a path here is exactly the path\nthe server serves.\n\nCoverage is honest, not aspirational: apidx-01 ships paths, methods,\nparameters, security and status codes, all gated against the running router.\nRequest and response schemas arrive in apidx-10. An operation without a schema\nis one nobody has described yet, not one that takes no body.\n\n### Ambient refusals \u2014 five statuses no operation declares\n\nFive statuses are answered by a server LAYER rather than by an operation, so\nthey are deliberately absent from every `responses` block and a caller must\nhandle them everywhere (issue 1380). Each carries the normal `{error, code}`\nenvelope, and all but the `422` are budgeted by the operator, not by the request:\n\n* `413 PAYLOAD_TOO_LARGE` \u2014 the body exceeded `[server.limits].max_body_mb`\n  (default `32` MiB; `0` disables the cap). Possible on **any** request with a\n  body. Chunk, do not retry.\n* `408 REQUEST_TIMEOUT` \u2014 the request exceeded\n  `[server.limits].request_timeout_secs` (default `30` s; `0` disables the\n  layer). Possible on any route except the bulk / maintenance routes that are\n  deliberately outside the timeout. The request changed nothing: one that has\n  committed is not timed out, it finishes and answers its real result. Distinct from the `408 QUERY_TIMEOUT` that\n  `POST /query`, `POST /explain` and `POST /explain/analyze` declare themselves:\n  that one is the executor's own per-query deadline.\n* `422 IDEMPOTENCY_KEY_REUSED` \u2014 the request carried an `Idempotency-Key` that\n  the same caller already used on this method and path for a request with a\n  different body (issue 1964). The operation did not run. Possible on any\n  unsafe method, and only for a caller that sends the header. The body is\n  compared by a hash of its raw bytes, so a retry must resend the same bytes;\n  a key is remembered for `[server.limits].idempotency_ttl_secs` (default\n  `3600` s). `422 IDEMPOTENCY_ANSWER_NOT_KEPT` is its sibling for the same\n  body: the first request was carried out, but its answer cannot be repeated\n  (it was too large to keep).\n* `503 UNAVAILABLE` / `503 OVERLOADED` \u2014 the request is DEFERRED, with\n  `Retry-After: 1`: the memory governor refuses expensive reads (`/query`,\n  `/export`) at its hard watermark and the reasoner routes (`/classify`,\n  `/consistency/check`, `/why`, `/config/plan`) at its soft one (issue 1714),\n  or the `max_concurrent_queries` permits are all held, or a write lock was\n  contended past its timeout, or the admission queue is full. Retry.\n* `507 RESOURCE_EXHAUSTED` \u2014 the memory governor's hard admission state refuses\n  every write while reads keep serving. Possible on any unsafe method.\n\nThe full statement of each, including which layer produces it and what the\nexceptions are, is in `components/responses`: `PayloadTooLarge`,\n`RequestTimeout`, `IdempotencyKeyReused` (which also states how the\n`Idempotency-Key` header works), `ServiceUnavailable` and `ResourceExhausted`. The first four\nare referenced by no operation at all \u2014 that is what \"ambient\" means here, and\nit is on purpose.\n(`ResourceExhausted` *is* referenced, for its other arm: the `[reasoner]`\n`max_derived_facts` closure budget, which a classifying operation really can\nstate.)\n\n### Ambient header \u2014 `x-oxid-license-warning` (pkg-05)\n\nA server LAYER, like the statuses above, so no operation declares it. On the\nanswer to any request authentication admitted with a principal that may read\n`GET /license` (with authentication off, every request but the public\nroutes), while the entity count is at 80 % or more of `max_entities` and\nbelow it, or the connection tokens at 80 % or more of a `max_tokens` above 1\nand below it: one short ASCII text per cap, joined by `; `, e.g.\n`entities 41000/50000 (82%) on the free package`. At the cap it is absent and a\nwrite that adds more answers `403 LICENSE_LIMIT_REACHED`. It reads the last\ncount, at most a minute old. Exposed through CORS. No body changes; the same\ntexts are `warnings` on `GET /license` and `licence.warnings` on\n`GET /api/v1/instance`.\n",
+    "version": "0.9.27",
     "contact": {
       "name": "Oxid-DB",
       "url": "https://github.com/vincentbrand/Oxid-DB"
@@ -49,11 +49,84 @@
         }
       },
       "Forbidden": {
-        "description": "Authenticated, but the principal lacks the permission named by this\noperation's `x-oxid-permission`, or does not own the addressed transaction.\n",
+        "description": "Authenticated, but the principal lacks the permission named by this\noperation's `x-oxid-permission`, or does not own the addressed transaction.\n\npkg-03: on any route that takes a bearer token, an API key the licence in\nforce suspends answers `403` with `code: \"TOKEN_SUSPENDED\"`\n(`TokenSuspended`), never `401`.\n\nD21: while the licence in force (or the built-in free tier) does not\ninclude `users`, a login session of an account without the built-in\n`admin` role answers `403` with `code: \"FEATURE_NOT_LICENSED\"`,\n`feature: \"users\"` and `reason: \"account_not_licensed\"`\n(`FeatureNotLicensed`), never `401`; so does `POST /auth/login` for such an\naccount, after its password was checked. Nothing is deleted: the account\nsigns in again under a licence that includes `users`. Admin sessions and\nthe shared bearer always work.\n",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/Error"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "$ref": "#/components/schemas/FeatureNotLicensed"
+                },
+                {
+                  "$ref": "#/components/schemas/TokenSuspended"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ForbiddenOrFeature": {
+        "description": "Two different refusals share this status; branch on `code`.\n\n* **permission** (`{error, code: \"FORBIDDEN\"}`): as `Forbidden` above.\n* **suspended key** (`code: \"TOKEN_SUSPENDED\"`): as `Forbidden` above.\n* **feature** (`code: \"FEATURE_NOT_LICENSED\"`): the licence in force (or\n  the built-in free tier, which lacks `users`, `scoped-tokens` and `cluster`) does not include the\n  feature named in `feature`. Where the whole operation needs it, this is\n  answered before authentication. A write or a query for which the database\n  has to embed a text needs `embedders`; the same request with the vector\n  supplied does not.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "$ref": "#/components/schemas/FeatureNotLicensed"
+                },
+                {
+                  "$ref": "#/components/schemas/TokenSuspended"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ForbiddenOrLimit": {
+        "description": "Two different refusals share this status, for an operation that can add an\nentity, a collection or an account; branch on `code`.\n\n* **permission** (`{error, code: \"FORBIDDEN\"}`): as `Forbidden` above.\n* **suspended key** (`code: \"TOKEN_SUSPENDED\"`): as `Forbidden` above.\n* **limit** (`code: \"LICENSE_LIMIT_REACHED\"`): the request would add more of\n  what `limit` names than the licence (or the built-in free tier) allows\n  (`max`; there are `current`). Nothing of it was applied. A request that adds\n  none passes whatever the count is, so a server over its limit still reads,\n  updates, deletes, exports and backs up.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseLimitReached"
+                },
+                {
+                  "$ref": "#/components/schemas/TokenSuspended"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ForbiddenOrFeatureOrLimit": {
+        "description": "The **permission** and **suspended key** refusals of `Forbidden`, the\n**feature** refusal of\n`ForbiddenOrFeature` and the **limit** refusal of `ForbiddenOrLimit`; branch\non `code`.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "$ref": "#/components/schemas/FeatureNotLicensed"
+                },
+                {
+                  "$ref": "#/components/schemas/LicenseLimitReached"
+                },
+                {
+                  "$ref": "#/components/schemas/TokenSuspended"
+                }
+              ]
             }
           }
         }
@@ -69,7 +142,7 @@
         }
       },
       "RequestTimeout": {
-        "description": "issue 1380 \u2014 the request did not finish inside a deadline. `408` has **two**\nproducers and only one of them is ambient, so the envelope's `code` is what\ntells a caller which budget it hit.\n\n* **ambient \u2014 the request-timeout LAYER** (`code: \"REQUEST_TIMEOUT\"`). A\n  `tower_http::timeout::TimeoutLayer` applied in\n  `crates/oxd-server/src/lib.rs`'s `with_request_timeout`, which answers `408`\n  once `[server.limits].request_timeout_secs` elapses (default `30`; `0`\n  disables the layer entirely). The deadline is the operator's and is not\n  visible from any operation, so \u2014 exactly like the memory governor's `507`\n  below \u2014 it is **NOT declared per-operation**: a client should treat `408` as\n  possible on any route the layer covers, and retry or raise the budget.\n\n  The layer does not cover everything, and the exemption is a real list, not a\n  rounding error: `routes::timeout_exempt_routes` (#490) is merged in AFTER the\n  layer, because the legitimate duration of a bulk load or whole-database\n  maintenance op is O(data), not O(request) \u2014 the imports (`POST /import/owl`,\n  `POST /import/csv`, `POST /admin/import`), `POST /classify`, `POST /train`,\n  `POST /backup`, `GET /export`, `GET /admin/export`,\n  `POST /demos/{id}/_install`, the whole-database maintenance ops\n  (`POST /admin/checkpoint`, `POST /admin/compact`, `POST /admin/reset`) and\n  the document batches\n  (`POST /documents/{collection}/_bulk`, `_import`, `_delete`). Those routes\n  never answer the ambient `408`.\n* **per-operation \u2014 the handler's own per-query deadline**\n  (`code: \"QUERY_TIMEOUT\"`). `AppError::Cancelled`, raised by the executor when\n  a query exceeds its time budget. That one is caused by state on **this** call,\n  so the three operations that have a per-query deadline (`POST /query`,\n  `POST /explain`, `POST /explain/analyze`) declare `408` in their own\n  `responses` and gate **G12** keeps them honest. Do not \"normalise\" those three\n  away: they are a different producer, not a stray declaration.\n\nBoth shapes carry the same `{error, code}` envelope \u2014\n`crates/oxd-server/src/lib.rs`'s `envelope_tower_errors` is what wraps the\nlayer's otherwise bare rejection, and it deliberately passes an\nalready-JSON response through so the executor's `QUERY_TIMEOUT` is never\nrewritten into the layer's `REQUEST_TIMEOUT`.\n",
+        "description": "issue 1380 \u2014 the request did not finish inside a deadline. `408` has **more\nthan one** producer and only one of them is ambient, so the envelope's `code` is what\ntells a caller which budget it hit.\n\n* **ambient \u2014 the request-timeout LAYER** (`code: \"REQUEST_TIMEOUT\"`). A\n  layer applied in\n  `crates/oxd-server/src/lib.rs`'s `with_request_timeout`, which answers `408`\n  once `[server.limits].request_timeout_secs` elapses (default `30`; `0`\n  disables the layer entirely). The deadline is the operator's and is not\n  visible from any operation, so \u2014 exactly like the memory governor's `507`\n  below \u2014 it is **NOT declared per-operation**: a client should treat `408` as\n  possible on any route the layer covers, and retry or raise the budget.\n\n  It means that the request changed nothing. Once a request has committed, the\n  layer lets it finish, however late, and it answers its real result.\n\n  The layer does not cover everything, and the exemption is a real list, not a\n  rounding error: `routes::timeout_exempt_routes` (#490) is merged in AFTER the\n  layer, because the legitimate duration of a bulk load or whole-database\n  maintenance op is O(data), not O(request) \u2014 the imports (`POST /import/owl`,\n  `POST /import/csv`, `POST /admin/import`), `POST /classify`, `POST /train`,\n  `POST /backup`, `GET /export`, `GET /admin/export`,\n  `POST /demos/{id}/_install`, the whole-database maintenance ops\n  (`POST /admin/checkpoint`, `POST /admin/compact`, `POST /admin/reset`) and\n  the document batches\n  (`POST /documents/{collection}/_bulk`, `_import`, `_delete`). Those routes\n  never answer the ambient `408`.\n* **per-operation \u2014 the handler's own per-query deadline**\n  (`code: \"QUERY_TIMEOUT\"`). `AppError::Cancelled`, raised by the executor when\n  a query exceeds its time budget. That one is caused by state on **this** call,\n  so the three operations that have a per-query deadline (`POST /query`,\n  `POST /explain`, `POST /explain/analyze`) declare `408` in their own\n  `responses` and gate **G12** keeps them honest. Do not \"normalise\" those three\n  away: they are a different producer, not a stray declaration.\n\n`PUT /license` declares its own `408` as well (`code: \"REQUEST_TIMEOUT\"`): the\nhandler gives the upload 10 seconds to arrive, whatever the layer's budget is.\n\nBoth shapes carry the same `{error, code}` envelope \u2014\n`crates/oxd-server/src/lib.rs`'s `envelope_tower_errors` is what wraps the\nlayer's otherwise bare rejection, and it deliberately passes an\nalready-JSON response through so the executor's `QUERY_TIMEOUT` is never\nrewritten into the layer's `REQUEST_TIMEOUT`.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -79,7 +152,7 @@
         }
       },
       "Conflict": {
-        "description": "apidx-08 \u2014 the request conflicts with existing state in a way the caller can\nresolve, and the envelope's `code` names which conflict (e.g.\n`COLLECTION_MAPPED`, `COLLECTION_NOT_EMPTY`,\n`COLLECTION_ALREADY_MAPPED_DIFFERENT`, `EMBEDDER_MODEL_MISMATCH`). A 409 is\nalways actionable: there is a documented next call that makes it succeed.\n\nschema-07 adds two more, both from `POST /ontology/deltas`:\n`REVISION_MISMATCH` (the request's `base_revision` does not match the\ncurrent `ontology_revision`; carries `current_revision` \u2014 retry with\n`force: true` or re-draft against the current revision) and\n`SCHEMA_STALE` (a `set-class-schema` delta's `from` does not match the\nclass's current declared schema; carries `class`). Both are rolled back\nin full \u2014 nothing from the publish is applied.\n\ntenant-06 adds `USERNAME_TAKEN`, from `PUT /auth/users/{id}` with a\n`username`: the new name (after normalization) belongs to ANOTHER account.\nNothing changed; pick a free name. The create-side duplicate on\n`POST /auth/users` is unchanged \u2014 still a `400`.\n",
+        "description": "apidx-08 \u2014 the request conflicts with existing state in a way the caller can\nresolve, and the envelope's `code` names which conflict (e.g.\n`COLLECTION_MAPPED`, `COLLECTION_NOT_EMPTY`,\n`COLLECTION_ALREADY_MAPPED_DIFFERENT`, `EMBEDDER_MODEL_MISMATCH`). A 409 is\nalways actionable: there is a documented next call that makes it succeed.\n\nschema-07 adds two more, both from `POST /ontology/deltas`:\n`REVISION_MISMATCH` (the request's `base_revision` does not match the\ncurrent `ontology_revision`; carries `current_revision` \u2014 retry with\n`force: true` or re-draft against the current revision) and\n`SCHEMA_STALE` (a `set-class-schema` delta's `from` does not match the\nclass's current declared schema; carries `class`). Both are rolled back\nin full \u2014 nothing from the publish is applied.\n\ntenant-06 adds `USERNAME_TAKEN`, from `PUT /auth/users/{id}` with a\n`username`: the new name (after normalization) belongs to ANOTHER account.\nNothing changed; pick a free name. The create-side duplicate on\n`POST /auth/users` is unchanged \u2014 still a `400`.\n\n#1879 adds `BACKUP_TXN_OPEN`, from a single-file `POST /backup` while an\nexplicit transaction is open: the backup would capture its uncommitted\nwrites. Nothing was written; commit or roll the transaction back (or wait\nfor the `[txn] max_idle_secs` reaper) and retry. Since #1885 a bundle\n(`POST /backup` with `format: \"bundle\"`, `GET /admin/export`) answers it\ntoo, when its checkpoint would serialize the live state: `checkpoint_mode =\n\"full\"`, or `\"delta\"` before the first checkpoint or with a deferred bulk\nimport pending. In `\"delta\"` mode after the first checkpoint a bundle is\ntaken under open transactions and does not hold their writes.\n\n#1893 \u2014 `POST /admin/reset` (every `scope`) answers `TXN_ACTIVE` while an\nexplicit transaction is open: a reset runs outside every transaction, and\nunder an open one the live state and the state after a restart disagreed\nonce that transaction committed. Nothing was reset; commit or roll the\ntransaction back (or wait for the `[txn] max_idle_secs` reaper) and retry.\nIn-flight autocommit writes are waited for (up to 2 s) instead; if they do\nnot finish in time the answer is the retryable `503`.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -99,7 +172,7 @@
         }
       },
       "UnsupportedMediaType": {
-        "description": "issue 1362 \u2014 the request carried a `Content-Type` header naming something this\noperation cannot parse (`code: \"UNSUPPORTED_MEDIA_TYPE\"`). Every operation that\ntakes a JSON request body answers this, because the refusal is produced by the\nONE request-body extractor they all share\n(`crates/oxd-server/src/extract.rs`, `JsonBody<T>` \u2014 and `TimedJson<T>`, which\ndelegates to it).\n\nAccepted: `application/json`, any `*+json`, and `text/plain` (browsers and some\nHTTP clients send the last one for a plain `POST` with a JSON body, and refusing\nit would be pedantry that breaks callers). A **missing** `Content-Type` is also\naccepted \u2014 `curl` without `-H` is the most common way this API is called by hand.\nA header that is present and names anything else is a real mistake and is refused\nhere rather than guessed at.\n\nissue 1382 \u2014 that paragraph holds on **every** operation, with no exceptions. Two\n(`POST /documents/{collection}` and `PUT /documents/{collection}/{id}`) used to bind\naxum's own `Json<T>`, whose `JsonRejection::MissingJsonContentType` refused a missing\nheader, and this block carried a \u26a0\ufe0f paragraph naming them. They bind `JsonBody<T>`\nnow, and the claim is kept true by a gate rather than by prose:\n`tests::request_envelope::no_route_refuses_a_missing_content_type` drives every\nbody-taking route in `ROUTE_TABLE` with no header at all and fails on any `415`.\n\n415 and not 400, deliberately: the request *shape* is wrong, not its content, and\n400's `BadRequestCode` cannot carry a different status. See `extract.rs`.\n\n\u26a0\ufe0f This response is declared per-operation, unlike the four AMBIENT statuses in\nthis file (`408 REQUEST_TIMEOUT` above, `413` above, the governor's `503`, the memory governor's `507`\nbelow), and the line between them is whose state caused it: a 415 is caused by a\nheader on **this** call, so the operation can state it; a budget the operator set\nand the caller cannot see from the operation is route-independent, so it cannot.\nGate **G12** (`scripts/openapi_status_parity.py`) derives the operation set from\nthe handlers' own extractors, so a new JSON-body route that forgets this block\nfails CI \u2014 and its arm D asserts each of those four ambient statuses still has\nits stated home here.\n",
+        "description": "issue 1362 \u2014 the request carried a `Content-Type` header naming something this\noperation cannot parse (`code: \"UNSUPPORTED_MEDIA_TYPE\"`). Every operation that\ntakes a JSON request body answers this, because the refusal is produced by the\nONE request-body extractor they all share\n(`crates/oxd-server/src/extract.rs`, `JsonBody<T>` \u2014 and `TimedJson<T>`, which\ndelegates to it).\n\nAccepted: `application/json`, any `*+json`, and `text/plain` (browsers and some\nHTTP clients send the last one for a plain `POST` with a JSON body, and refusing\nit would be pedantry that breaks callers). A **missing** `Content-Type` is also\naccepted \u2014 `curl` without `-H` is the most common way this API is called by hand.\nA header that is present and names anything else is a real mistake and is refused\nhere rather than guessed at.\n\nissue 1382 \u2014 that paragraph holds on **every** operation, with no exceptions. Two\n(`POST /documents/{collection}` and `PUT /documents/{collection}/{id}`) used to bind\naxum's own `Json<T>`, whose `JsonRejection::MissingJsonContentType` refused a missing\nheader, and this block carried a \u26a0\ufe0f paragraph naming them. They bind `JsonBody<T>`\nnow, and the claim is kept true by a gate rather than by prose:\n`tests::request_envelope::no_route_refuses_a_missing_content_type` drives every\nbody-taking route in `ROUTE_TABLE` with no header at all and fails on any `415`.\n\n415 and not 400, deliberately: the request *shape* is wrong, not its content, and\n400's `BadRequestCode` cannot carry a different status. See `extract.rs`.\n\n\u26a0\ufe0f This response is declared per-operation, unlike the five AMBIENT statuses in\nthis file (`408 REQUEST_TIMEOUT` above, `413` above, the `Idempotency-Key` layer's `422`, the governor's `503`, the memory governor's `507`\nbelow), and the line between them is whose state caused it: a 415 is caused by a\nheader on **this** call, so the operation can state it; a budget the operator set\nand the caller cannot see from the operation is route-independent, so it cannot.\nGate **G12** (`scripts/openapi_status_parity.py`) derives the operation set from\nthe handlers' own extractors, so a new JSON-body route that forgets this block\nfails CI \u2014 and its arm D asserts each of those five ambient statuses still has\nits stated home here.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -118,8 +191,18 @@
           }
         }
       },
+      "IdempotencyKeyReused": {
+        "description": "issue 1964 \u2014 the request carried an `Idempotency-Key` header whose value was\nalready used, by the same caller on the same method and path (query string\nincluded), for a request with a **different body**. `422`,\n`code: \"IDEMPOTENCY_KEY_REUSED\"`. The operation did **not** run, and the\nresponse stored under the key is untouched.\n\nHow the header works, since no operation declares it either:\n\n* `Idempotency-Key: <any non-empty string>` is honoured on **every unsafe\n  method** (`POST`, `PUT`, `PATCH`, `DELETE`) of every authenticated route, and\n  ignored on `GET`/`HEAD`/`OPTIONS` and on the public routes (`POST /auth/login`,\n  `POST /auth/logout`).\n* The first request with a key runs and its response (status and body, a\n  failure included) is remembered for `[server.limits].idempotency_ttl_secs`\n  (default `3600` s), in memory only: a restart or a successful\n  `POST /admin/reset` forgets every key.\n* A later request with the same key and the **same body** is answered with\n  that response and does not run again. One that arrives while the first is\n  still running waits for it.\n* A request with a key runs to its end when its client disconnects, so the\n  retry gets its response.\n* The first request always gets its whole response. If that cannot be given\n  again (it is larger than `[server.limits].idempotency_max_bytes`, it broke\n  off, or a `POST /admin/reset` ran before the later request came and while the\n  first was running), a later request with the same key and body does not run\n  either. It gets this status with `code: \"IDEMPOTENCY_ANSWER_NOT_KEPT\"`: the\n  first request **was** carried out, and `error` gives the status it was\n  answered with. Read the data to see the result, or send a new key to run the\n  request again.\n* A later request with the same key and a **different body** is not a retry.\n  It is refused with this response, at once, whether the first request has\n  finished or is still running.\n\n\u26a0\ufe0f \"The same body\" means the same **bytes**. The server compares a SHA-256 of\nthe raw request body, not the parsed JSON, so a retry must resend exactly what\nit sent the first time: the same document serialised again with another key\norder or other whitespace is a different body and gets this `422`. Use one key\nper logical request and keep the serialised bytes for the retry.\n\nRoute-independent: the layer that answers it wraps every operation and no\noperation can say anything about it. It is therefore **NOT declared\nper-operation** \u2014 a client that sends the header should treat this `422` as\npossible on any unsafe method, and a client that never sends it will never see\nit. `IDEMPOTENCY_KEY_REUSED` is a client bug and neither code is a transient\ncondition: do not retry with the same key. Distinct from the per-operation\n`422`s of `Unprocessable` above by its `code`.\n",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
       "ServiceUnavailable": {
-        "description": "The server deferred this request (`503`, with `Retry-After: 1`): it is not wrong,\nit is not yet possible, and the same request will succeed once the pressure that\nrefused it has passed. Three producers, told apart by the envelope's `code`:\n\n* **`UNAVAILABLE` \u2014 the memory governor's admission middleware** (res-04,\n  issue 1714, extending fable-02). Two classes of request are deferred under\n  memory pressure rather than refused with `507`, because nothing the caller sent\n  is being stored: **expensive reads** \u2014 `POST /query` and `GET /export`, which\n  materialise an unbounded result server-side \u2014 at the **hard** watermark\n  (`[server.limits].mem_hard_percent`, default 95 %), and **compute** \u2014 the\n  reasoner routes `POST /classify`, `POST /consistency/check`, `POST /why` and\n  `POST /config/plan` \u2014 at the **soft** watermark (`mem_soft_percent`, default\n  80 %), the same line that refuses bulk writes, because a classification\n  allocates its whole closure inside the handler, past the check. Both classes\n  also hold one of the `max_concurrent_queries` permits while they run, and a\n  full limit is the same `UNAVAILABLE` 503, fail-fast, never queued. The\n  message names the watermark, the figure that drove it (estimate, process RSS\n  or the container's cgroup charge) and the remedy.\n* **`UNAVAILABLE` \u2014 write-lock contention past the engine's acquire timeout**:\n  a long-held write lock or a convoy under load, not a broken engine.\n* **`OVERLOADED` \u2014 the bounded admission queue in front of the concurrency cap\n  is full** (`load_shed`; `[server.limits].max_concurrent`): the node is\n  saturated, back off.\n\nEvery one of these is caused by the server's state at the moment of the call,\nnot by anything in the request, and is possible on routes that have nothing to\nsay about it \u2014 so, exactly like the memory governor's `507` below, it is **NOT\ndeclared per-operation**. A client should treat `503` as possible on any\noperation and retry after `Retry-After`; the seven SDKs already model\n`UNAVAILABLE` and `OVERLOADED` generically for that reason. The one `503` that\nIS an answer rather than a deferral \u2014 `GET /ready`, `GET /health/live` and\n`GET /health/query` carrying a not-ready body \u2014 is described on those\noperations, and the SDKs return that body instead of raising.\n",
+        "description": "The server deferred this request (`503`, with `Retry-After: 1`): it is not wrong,\nit is not yet possible, and the same request will succeed once the pressure that\nrefused it has passed. Three producers, told apart by the envelope's `code`:\n\n* **`UNAVAILABLE` \u2014 the memory governor's admission middleware** (res-04,\n  issue 1714, extending fable-02). Two classes of request are deferred under\n  memory pressure rather than refused with `507`, because nothing the caller sent\n  is being stored: **expensive reads** \u2014 `POST /query`, `GET /export`,\n  `GET /export/okf`, `GET /export/owl` and `GET /documents/{collection}/_export`,\n  which materialise an unbounded result server-side \u2014 at the **hard** watermark\n  (`[server.limits].mem_hard_percent`, default 95 %; the four exports are also\n  deferred below it while their size \u2014 exact for `_export`, estimated for the\n  others \u2014 does not fit under it; `GET /export/owl?include=tbox` is not), and\n  **compute** \u2014 the\n  reasoner routes `POST /classify`, `POST /consistency/check`, `POST /why` and\n  `POST /config/plan` \u2014 at the **soft** watermark (`mem_soft_percent`, default\n  80 %), the same line that refuses bulk writes, because a classification\n  allocates its whole closure inside the handler, past the check. Both classes\n  also hold one of the `max_concurrent_queries` permits while they run, and a\n  full limit is the same `UNAVAILABLE` 503, fail-fast, never queued. The\n  message names the watermark, the figure that drove it (estimate, process RSS\n  or the container's cgroup charge) and the remedy.\n* **`UNAVAILABLE` \u2014 write-lock contention past the engine's acquire timeout**:\n  a long-held write lock or a convoy under load, not a broken engine.\n* **`OVERLOADED` \u2014 the bounded admission queue in front of the concurrency cap\n  is full** (`load_shed`; `[server.limits].max_concurrent`): the node is\n  saturated, back off.\n\nEvery one of these is caused by the server's state at the moment of the call,\nnot by anything in the request, and is possible on routes that have nothing to\nsay about it \u2014 so, exactly like the memory governor's `507` below, it is **NOT\ndeclared per-operation**. A client should treat `503` as possible on any\noperation and retry after `Retry-After`; the seven SDKs already model\n`UNAVAILABLE` and `OVERLOADED` generically for that reason. The one `503` that\nIS an answer rather than a deferral \u2014 `GET /ready`, `GET /health/live` and\n`GET /health/query` carrying a not-ready body \u2014 is described on those\noperations, and the SDKs return that body instead of raising.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -190,6 +273,38 @@
           "over_filtered_subset": {
             "type": "boolean",
             "description": "True when the aggregation ran over a filtered subset rather than the whole collection."
+          }
+        }
+      },
+      "BackupPosture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configured_not_running",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "configured_not_running": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "wal_archive",
+                "restore_drill"
+              ]
+            },
+            "description": "The configured jobs that do not run."
+          },
+          "message": {
+            "type": "string",
+            "description": "\"configured, not running: needs the backup feature\", and what that costs: no point-in-time recovery to anything written from now on."
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the licence and its features are explained."
           }
         }
       },
@@ -759,6 +874,7 @@
             "type": "string",
             "description": "Stable machine-readable code \u2014 the value to branch on. `error` is prose and\nchanges freely; this does not.\n\napidx-10 gate G5 (`scripts/openapi_gate_g5.py`) asserts this enum is EXACTLY\nthe set the server can emit, in both directions: a code the server emits and\nthe spec omits is an undocumented branch, and a code here the server cannot\nemit invites a branch that will never run. The server side is derived from\nfive structural emission forms in `crates/oxd-server/src/`, with a reverse\ncheck that fails on any code-shaped literal those forms did not claim \u2014 so\nthis list is generated evidence, not a list somebody typed.\n",
             "enum": [
+              "BACKUP_TXN_OPEN",
               "BACKUP_WOULD_LOSE_DATA",
               "BAD_REQUEST",
               "CLIENT_CLOSED",
@@ -778,13 +894,20 @@
               "EMBEDDER_UNAVAILABLE",
               "EMBED_CONFIG_CHANGED",
               "ENTITY_NOT_IN_COLLECTION",
+              "FEATURE_NOT_LICENSED",
               "FORBIDDEN",
+              "IDEMPOTENCY_ANSWER_NOT_KEPT",
+              "IDEMPOTENCY_KEY_REUSED",
               "INTERNAL",
               "INVALID_BODY",
               "INVALID_FIELD_TYPE",
               "INVALID_JSON",
               "IN_MEMORY_NO_BUNDLE",
               "IN_MEMORY_NO_IMPORT",
+              "LICENSE_LIMIT_REACHED",
+              "LICENSE_PATH_NOT_WRITABLE",
+              "LICENSE_REFUSED",
+              "LICENSE_SOURCE_ENV",
               "LIMIT_TOO_LARGE",
               "METHOD_NOT_ALLOWED",
               "MISSING_FIELD",
@@ -806,6 +929,7 @@
               "ROUTE_MOVED",
               "SCHEMA_INVALID",
               "SCHEMA_STALE",
+              "TOKEN_SUSPENDED",
               "TOO_MANY_REQUESTS",
               "TXN_ACTIVE",
               "TXN_NOT_FOUND",
@@ -831,6 +955,59 @@
             "items": {
               "$ref": "#/components/schemas/SchemaIssue"
             }
+          }
+        }
+      },
+      "FeatureNotLicensed": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "feature",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "feature_not_licensed",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "FEATURE_NOT_LICENSED",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "feature": {
+            "type": "string",
+            "enum": [
+              "users",
+              "embedders",
+              "training",
+              "backup",
+              "audit",
+              "surface",
+              "cluster",
+              "scoped-tokens"
+            ],
+            "description": "The feature the licence has to include."
+          },
+          "reason": {
+            "type": "string",
+            "const": "account_not_licensed",
+            "description": "D21 \u2014 present when an account without the built-in `admin` role signs in\n(`POST /auth/login`) or uses a login session while the licence in force\ndoes not include `users` (`feature` is then `users`). The account is kept\nand signs in again under a licence that includes it.\n"
+          },
+          "plan": {
+            "type": "string",
+            "description": "The package of the licence in force (`free` on the free tier); present with `reason`. Display only."
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
           }
         }
       },
@@ -996,6 +1173,542 @@
       },
       "JsonValue": {
         "description": "Any JSON value (the server returns user data verbatim here)."
+      },
+      "LicenseCluster": {
+        "type": "object",
+        "required": [
+          "licensed",
+          "max_voters"
+        ],
+        "properties": {
+          "licensed": {
+            "type": "boolean",
+            "description": "The licence includes cluster mode: it carries the `cluster` feature. Read\nthis, not `features` and `limits`: this is what the server decides by.\n`false` for a cluster licence past its grace period too: no node may\njoin under it, while the members it has stay members (D3, 2026-12-26).\n"
+          },
+          "max_voters": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The most voting members one cluster may have (`limits.max_nodes`). `null`\nis no cap. Also `null` where `licensed` is `false`.\n"
+          }
+        }
+      },
+      "LicenseFree": {
+        "title": "LicenseFree",
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "expected_path",
+          "limits",
+          "features",
+          "cluster",
+          "usage",
+          "warnings",
+          "restart_required"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "invalid",
+              "expired"
+            ],
+            "description": "The verdict on the licence that put the server on the free tier."
+          },
+          "mode": {
+            "type": "string",
+            "const": "free"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the licence was refused, as a stable token. Present only when `status` is `invalid`.\n`beyond_key_ceiling` (pkg-04): signed by a key that may only sign Developer\nlicences, and the licence grants more.\n"
+          },
+          "expected_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The file the server reads its licence from. `null` when the licence comes\nfrom the inline environment variable.\n"
+          },
+          "refused_source": {
+            "type": "string",
+            "description": "Where the server read the licence that it does not run under (`status`\n`invalid` or `expired`): the path of the file, or `$OXD_LICENSE`. Absent\nwhen there is no licence. `source`, which only `LicenseInfo` has, is where\na licence in force came from.\n"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LicenseLimits"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The features of the free tier, every one but `users`, `scoped-tokens` and `cluster`."
+          },
+          "cluster": {
+            "$ref": "#/components/schemas/LicenseCluster"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/LicenseUsage"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "pkg-05 \u2014 one short ASCII text per cap at 80 % or more of it and below it,\ne.g. `entities 41000/50000 (82%) on the free package`: `max_entities`, and\n`max_tokens` when it is above 1.\nThen one text per reason API keys are suspended by the licence (pkg-03),\ne.g. `2 API keys suspended: over the token cap of 1 on the free package` or\n`1 API key suspended: scoped tokens need the scoped-tokens feature, which\nthe free package does not include`.\nThe same texts as the `x-oxid-license-warning` response header. `[]`\nwhen there is none.\n"
+          },
+          "restart_required": {
+            "type": "boolean",
+            "description": "The thread pools of the running process were built for another core count\nthan the free tier gives; restarting the server applies it.\n"
+          },
+          "backup": {
+            "$ref": "#/components/schemas/BackupPosture"
+          },
+          "not_in_force": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "plan",
+              "customer",
+              "env",
+              "valid_from",
+              "expires_at",
+              "grace_until",
+              "jti"
+            ],
+            "description": "The licence the server read and verified but does not run under: it ended\npast its grace period (`status: expired`), or has not begun\n(`reason: not_yet_valid`). Which licence it was and when, so an operator\ncan tell; never what it would grant. Absent when no licence could be read\nor it was refused for another reason.\n",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": "The package the licence was sold as. Display only."
+              },
+              "customer": {
+                "type": "string"
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "production",
+                  "non-production"
+                ]
+              },
+              "valid_from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The licence's `nbf`, `null` when it has none."
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "grace_until": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "jti": {
+                "type": "string",
+                "description": "The licence id."
+              }
+            }
+          }
+        }
+      },
+      "LicenseInfo": {
+        "title": "LicenseInfo",
+        "type": "object",
+        "required": [
+          "status",
+          "mode",
+          "fmt",
+          "plan",
+          "customer",
+          "sub",
+          "env",
+          "expires_at",
+          "grace_until",
+          "limits",
+          "features",
+          "jti",
+          "kid",
+          "source",
+          "cluster",
+          "usage",
+          "warnings",
+          "restart_required"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "grace"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "const": "licensed",
+            "description": "The licence is in force. `free` (the built-in free tier) answers `LicenseFree`."
+          },
+          "fmt": {
+            "type": "integer",
+            "description": "Licence format version."
+          },
+          "plan": {
+            "type": "string",
+            "description": "Name of the plan that was sold. Display only; behaviour follows `features` and `limits`."
+          },
+          "customer": {
+            "type": "string",
+            "description": "Display name of the licence holder."
+          },
+          "sub": {
+            "type": "string",
+            "description": "Customer slug, stable across renewals."
+          },
+          "env": {
+            "type": "string",
+            "description": "`production` or `non-production`."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC."
+          },
+          "grace_until": {
+            "type": "string",
+            "description": "RFC 3339, UTC. The end of the grace period; after it the server falls back to the built-in free tier."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LicenseLimits"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The features in force: those of the built-in free tier (a licence never\ngrants less than having none), then the licence's own as issued that are\nnot among them. A name this server does not know is kept and grants\nnothing. `core` is implicit in every licence.\n"
+          },
+          "jti": {
+            "type": "string",
+            "description": "Licence id."
+          },
+          "previous_jti": {
+            "type": "string",
+            "description": "The licence this one replaces. Absent when it replaces none."
+          },
+          "kid": {
+            "type": "string",
+            "description": "Id of the key that signed the licence."
+          },
+          "tokens": {
+            "type": "integer",
+            "description": "How many tokens the licence file holds. Absent when it holds one."
+          },
+          "token": {
+            "type": "integer",
+            "description": "Which token (from 1) produced this verdict. Absent when the file holds one."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the licence came from; a file path, or `$OXD_LICENSE`."
+          },
+          "cluster": {
+            "$ref": "#/components/schemas/LicenseCluster"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/LicenseUsage"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "pkg-05 \u2014 one short ASCII text per cap at 80 % or more of it and below it,\ne.g. `entities 41000/50000 (82%) on the free package`: `max_entities`, and\n`max_tokens` when it is above 1.\nThen one text per reason API keys are suspended by the licence (pkg-03),\ne.g. `2 API keys suspended: over the token cap of 1 on the free package` or\n`1 API key suspended: scoped tokens need the scoped-tokens feature, which\nthe free package does not include`.\nThe same texts as the `x-oxid-license-warning` response header. `[]`\nwhen there is none.\n"
+          },
+          "restart_required": {
+            "type": "boolean",
+            "description": "The thread pools of the running process were built for another core count\nthan this licence gives, larger or smaller; restarting the server applies\nit. The server never restarts itself for a licence.\n\nAlso `true` when the licence adds the `backup` feature to a restore drill\nor WAL archive that is configured and does not run: it starts at the next\nstart of the process. One that runs keeps running when the feature goes,\nfor data safety.\n"
+          },
+          "backup": {
+            "$ref": "#/components/schemas/BackupPosture"
+          }
+        }
+      },
+      "LicenseLimitReached": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "limit",
+          "max",
+          "current",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "license_limit_reached",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "LICENSE_LIMIT_REACHED",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "limit": {
+            "type": "string",
+            "enum": [
+              "entities",
+              "collections",
+              "users",
+              "nodes",
+              "tokens"
+            ],
+            "description": "`tokens` (pkg-03): connection tokens, refused by `POST /auth/api-keys` and the\noffline `oxd api-key create`; the body then also carries `plan`.\nWhat ran out. `entities`: IRIs that are an individual or have a document, each\ncounted once, the targets of links included. `collections`: vector and document\ncollections together. `users`: enabled accounts. `nodes`: the voting members of\none cluster (`limits.max_nodes`); no route answers with it yet, since cluster\nmode is not built.\n"
+          },
+          "max": {
+            "type": "integer",
+            "description": "How many the licence allows."
+          },
+          "current": {
+            "type": "integer",
+            "description": "How many there were when the request was refused. Can be above `max`."
+          },
+          "plan": {
+            "type": "string",
+            "description": "pkg-03, pkg-05 \u2014 the package of the licence in force (its `plan`; `free` on\nthe free tier). Present on every limit refusal, by the server and by the\noffline `oxd` commands and the wheel alike, whose `message` then names the\npackage, the cap and how to get more. Display only.\n"
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
+          }
+        }
+      },
+      "LicenseLimits": {
+        "type": "object",
+        "description": "The limits in force. `null` is unlimited. Under a licence each is the larger\nof the licence's own figure and the free tier's (1 core, 1 node, 50 000\nentities, no collections cap, 1 user, 1 connection token), so a licence never\ngives less than having none; the server log names each figure that was raised.\n",
+        "required": [
+          "max_cores",
+          "max_nodes",
+          "max_entities",
+          "max_collections",
+          "max_users",
+          "max_tokens"
+        ],
+        "properties": {
+          "max_cores": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Cores the server may use."
+          },
+          "max_nodes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Voting members of one cluster."
+          },
+          "max_entities": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Entities in the database."
+          },
+          "max_collections": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Vector collections."
+          },
+          "max_users": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "User accounts."
+          },
+          "max_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Connection tokens: the API keys that are neither revoked nor expired, plus\nthe shared bearer when one is configured. `null` (also for a licence issued\nbefore the field existed) is unlimited.\n"
+          }
+        }
+      },
+      "LicensePathNotWritable": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "license_path_not_writable",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "LICENSE_PATH_NOT_WRITABLE",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
+          }
+        }
+      },
+      "LicenseSourceConflict": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "env_var",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "license_source_env",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "LICENSE_SOURCE_ENV",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "env_var": {
+            "type": "string",
+            "description": "The environment variable that supplies the licence (`OXD_LICENSE`)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
+          }
+        }
+      },
+      "LicenseUploadRefused": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "status",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "license_refused",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "LICENSE_REFUSED",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "expired"
+            ],
+            "description": "The verdict on the uploaded token."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the token is `invalid`, as a stable token. Absent when `status` is `expired`.\n`beyond_key_ceiling` (pkg-04): signed by a key that may only sign Developer\nlicences, and the licence grants more.\n"
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
+          }
+        }
+      },
+      "LicenseUsage": {
+        "type": "object",
+        "required": [
+          "cores",
+          "nodes",
+          "entities",
+          "collections",
+          "users",
+          "tokens"
+        ],
+        "properties": {
+          "cores": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Cores of this node, as the licence counts them."
+          },
+          "nodes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "entities": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "IRIs that are an individual or have a document, each counted once. Counted for\nthis answer; the last count while a long write holds the database.\n"
+          },
+          "collections": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Vector and document collections together."
+          },
+          "users": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Enabled accounts. A disabled one takes no place."
+          },
+          "tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Connection tokens, as `max_tokens` counts them (pkg-03): API keys that are neither\nrevoked nor expired (suspended ones included), plus the shared bearer when one is\nconfigured. `0` with authentication off; login sessions never count.\n"
+          }
+        }
       },
       "Ok": {
         "type": "object",
@@ -1668,6 +2381,67 @@
           }
         }
       },
+      "TokenSuspended": {
+        "type": "object",
+        "required": [
+          "error",
+          "code",
+          "reason",
+          "plan",
+          "message",
+          "docs"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "const": "token_suspended",
+            "description": "Stable token, not prose (unlike `Error.error`)."
+          },
+          "code": {
+            "type": "string",
+            "const": "TOKEN_SUSPENDED",
+            "description": "The `code` of the standard envelope, the value to branch on."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "scoped_tokens_not_licensed",
+              "over_token_cap"
+            ],
+            "description": "Why the key is suspended."
+          },
+          "plan": {
+            "type": "string",
+            "description": "The package of the licence in force (`free` on the free tier). Display only."
+          },
+          "feature": {
+            "type": "string",
+            "const": "scoped-tokens",
+            "description": "Present when `reason` is `scoped_tokens_not_licensed`."
+          },
+          "limit": {
+            "type": "string",
+            "const": "tokens",
+            "description": "Present when `reason` is `over_token_cap`."
+          },
+          "max": {
+            "type": "integer",
+            "description": "Present when `reason` is `over_token_cap`; the cap as it acts (`0` reads as `1`)."
+          },
+          "current": {
+            "type": "integer",
+            "description": "Present when `reason` is `over_token_cap`; connection tokens counted now."
+          },
+          "message": {
+            "type": "string",
+            "description": "Operator-facing text. Not stable; never branch on it."
+          },
+          "docs": {
+            "type": "string",
+            "description": "URL of the licensing documentation."
+          }
+        }
+      },
       "TxnInspection": {
         "type": "object",
         "required": [
@@ -1798,7 +2572,7 @@
             "properties": {
               "provider": {
                 "type": "string",
-                "description": "`fastembed` | `ollama` | `openai` | `manual`."
+                "description": "`fastembed` | `ollama` | `openai` | `openai_compatible` | `manual`."
               },
               "model": {
                 "type": "string",
@@ -1806,7 +2580,7 @@
               },
               "endpoint": {
                 "type": "string",
-                "description": "Present for `ollama` only."
+                "description": "Present for `ollama` and `openai_compatible` only."
               },
               "dim": {
                 "type": "integer"
@@ -2184,6 +2958,10 @@
     {
       "name": "auth",
       "description": "Authentication, users, roles, API keys."
+    },
+    {
+      "name": "license",
+      "description": "The licence this server runs under."
     }
   ],
   "paths": {
@@ -2368,7 +3146,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -2705,7 +3483,7 @@
                         },
                         "embedders": {
                           "type": "integer",
-                          "description": "schema-06b \u00a71.7 \u2014 estimated resident MODEL WEIGHTS across every live embedder instance. `regions.embedding_cache` is what those models have memoised; this is the models themselves. `0` with no embedder configured, and `0` for `ollama`/`openai` bindings \u2014 their weights are resident in another process or on another host, not in this one. Counted once per live instance, so a collection bound to the database default's OWN config reads as two copies, which is what the box is holding. A floor, not a bound: weights only, no tokenizer and no ONNX Runtime arenas. Emitted unconditionally but NOT in `required` \u2014 the recorded fixture `sdk/_contract/fixtures/admin_memory.json` predates it, exactly as it predates `documents_redb_cache`."
+                          "description": "schema-06b \u00a71.7 \u2014 estimated resident MODEL WEIGHTS across every live embedder instance. `regions.embedding_cache` is what those models have memoised; this is the models themselves. `0` with no embedder configured, and `0` for `ollama`/`openai`/`openai_compatible` bindings \u2014 their weights are resident in another process or on another host, not in this one. Counted once per live instance, so a collection bound to the database default's OWN config reads as two copies, which is what the box is holding. A floor, not a bound: weights only, no tokenizer and no ONNX Runtime arenas. Emitted unconditionally but NOT in `required` \u2014 the recorded fixture `sdk/_contract/fixtures/admin_memory.json` predates it, exactly as it predates `documents_redb_cache`."
                         }
                       },
                       "description": "Per-region byte estimate. Hand-written in the handler beside `MemoryReport::regions()` rather than derived from it \u2014 the two are kept in lockstep by hand, so a new region can appear on one and not the other."
@@ -3108,11 +3886,15 @@
                             },
                             "usable": {
                               "type": "integer",
-                              "description": "`std::thread::available_parallelism()` \u2014 what Tokio and Rayon sized themselves from. A fractional quota FLOORS (`--cpus=1.5` is `1`). Not `nproc`, which reads `sched_getaffinity` and reports the host under `--cpus=N`."
+                              "description": "The cores this process may use now, before any licence limit: `std::thread::available_parallelism()`. A fractional quota FLOORS (`--cpus=1.5` is `1`). Not `nproc`, which reads `sched_getaffinity` and reports the host under `--cpus=N`. What the server runs with is `effective`."
                             },
                             "licensed": {
                               "type": "integer",
-                              "description": "`max(1, min(cpuset, ceil(quota)))`, defaulting to `host_logical` \u2014 the same fractional quota ROUNDS UP (`--cpus=1.5` is `2`), so this can sit one above `usable`. Both are correct; they answer different questions."
+                              "description": "`max(1, min(cpuset, ceil(quota)))`, defaulting to `host_logical` \u2014 the same fractional quota ROUNDS UP (`--cpus=1.5` is `2`), so this can sit one above `usable`. The count a licence is measured against, NOT the number of cores the licence allows."
+                            },
+                            "effective": {
+                              "type": "integer",
+                              "description": "The cores the server sized its thread pools from: the smaller of `usable` and the core limit of the licence (or of the free tier), both as they were when the server started. Another licence or a resized container does not change it until the next restart, because a running pool keeps its size. A thread setting in the configuration can still give a pool another size. Absent on servers that predate the field."
                             },
                             "source": {
                               "type": "string",
@@ -3486,6 +4268,7 @@
           "admin"
         ],
         "summary": "POST /admin/reset",
+        "description": "Destructive reset, by `scope`. It never runs under an open transaction (#1893).\n\nWhile an explicit transaction (`POST /txn`) is open the answer is\n`409 TXN_ACTIVE`, at once: commit or roll it back, or wait for the\n`[txn] max_idle_secs` reaper. In-flight autocommit writes are waited for, up\nto 2 s, while new transactions are held back; if they do not finish the\nanswer is a retryable `503 UNAVAILABLE`. Nothing is reset in either case.\n",
         "responses": {
           "200": {
             "description": "Success",
@@ -3521,8 +4304,14 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "415": {
             "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
         "security": [
@@ -3617,16 +4406,12 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "edition",
                     "version",
                     "build",
-                    "licence"
+                    "licence",
+                    "features"
                   ],
                   "properties": {
-                    "edition": {
-                      "type": "string",
-                      "description": "Compile-time constant (`\"community\"` here); an enterprise binary links a different value. Never an env var, never a file the customer edits."
-                    },
                     "version": {
                       "type": "string",
                       "description": "This binary's crate version (`CARGO_PKG_VERSION`), same string as `GET /version`/`GET /ready`."
@@ -3640,7 +4425,7 @@
                       "properties": {
                         "commit": {
                           "type": "string",
-                          "description": "Short git commit sha this binary was built from, or `\"unknown\"` for a build with no `.git` directory (a tarball, a vendored-source build)."
+                          "description": "Short git commit sha this binary was built from, or `\"unknown\"` for a build that was not told its commit and has no `.git` directory (a tarball, a vendored-source build)."
                         },
                         "date": {
                           "type": "string",
@@ -3653,11 +4438,16 @@
                       "type": "object",
                       "required": [
                         "state",
+                        "mode",
+                        "reason",
                         "message",
                         "expected_path",
                         "days_remaining",
-                        "url",
-                        "limits_check"
+                        "upload_allowed",
+                        "package",
+                        "limits",
+                        "usage",
+                        "warnings"
                       ],
                       "properties": {
                         "state": {
@@ -3667,24 +4457,38 @@
                             "grace",
                             "expired",
                             "invalid",
-                            "missing",
-                            "not_applicable"
+                            "missing"
                           ],
-                          "description": "Community always answers `not_applicable` \u2014 this binary contains no licence code. An enterprise binary substitutes its own `InstanceInfoProvider` and answers one of the other five."
+                          "description": "The licence verdict."
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "licensed",
+                            "free"
+                          ],
+                          "description": "What the server does with that verdict, and the value to route on. `licensed`: `valid` or `grace`; the server serves per the licence. `free`: `missing`, `invalid` or `expired`; the server serves on the built-in free tier (every feature but `users`, `scoped-tokens` and `cluster`; 1 core, 1 node, 50 000 entities, no collections cap, 1 user, 1 connection token; no end date). Over a limit, reads, deletes, export and backup keep working and a write past it answers `403 LICENSE_LIMIT_REACHED`; a feature outside the free tier answers `403 FEATURE_NOT_LICENSED`."
+                        },
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Why the licence was refused, as a stable token (`signature`, `unknown_kid`, ...). `null` unless `state` is `invalid`."
                         },
                         "message": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "description": "Operator-facing guidance for the UI's licence screen. `null` when `state` is `valid` or `not_applicable`."
+                          "description": "Operator-facing guidance for the UI's licence banner. `null` when `state` is `valid`."
                         },
                         "expected_path": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "description": "Where a licence file is expected (enterprise only). Always `null` on Community."
+                          "description": "Where a licence file is expected. `null` unless `mode` is `free`, and when the licence comes from the inline environment variable."
                         },
                         "days_remaining": {
                           "type": [
@@ -3693,43 +4497,87 @@
                           ],
                           "description": "Days left in the `grace` window. `null` outside `grace`."
                         },
-                        "url": {
+                        "upload_allowed": {
+                          "type": "boolean",
+                          "description": "Whether `PUT /license` (with `ConfigureServer`) can replace the licence. `false` when it comes from `$OXD_LICENSE` inline, or when the licence file is a symlink or on a read-only mount (an upload then answers `409`), and when authentication is off on a non-loopback bind without `[server].allow_unauthenticated_admin` (it then answers `403`). `message` then says how to install a licence instead."
+                        },
+                        "package": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "description": "A link to Oxid Cloud's licence page, if the provider has one."
+                          "description": "pkg-05 \u2014 the package of the licence in force (its `plan`, ASCII; `free` on the free tier). `null` unless the caller may read `GET /license`: authentication is off, or the request carries a bearer with `ReadSchema`."
                         },
-                        "limits_check": {
+                        "limits": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/LicenseLimits"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "pkg-05 \u2014 the caps in force, as on `GET /license`. `null` under the rule of `package`."
+                        },
+                        "usage": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/LicenseUsage"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "pkg-05 \u2014 the last count of each capped thing, as on `GET /license` (this route never counts; the count is at most a minute old). `null` under the rule of `package`."
+                        },
+                        "warnings": {
                           "type": [
-                            "object",
+                            "array",
                             "null"
                           ],
-                          "properties": {
-                            "cores": {
-                              "type": "object",
-                              "required": [
-                                "status"
-                              ],
-                              "properties": {
-                                "status": {
-                                  "type": "string",
-                                  "enum": [
-                                    "ok",
-                                    "exceeded",
-                                    "unlimited"
-                                  ]
-                                }
-                              }
-                            }
+                          "items": {
+                            "type": "string"
                           },
-                          "description": "ADR-005 \u00a76's bare verdict. `null` on Community (there is nothing to check) \u2014 never the detected/licensed core counts, which stay behind authentication."
+                          "description": "pkg-05 \u2014 the texts of the `x-oxid-license-warning` header (the caps at 80 % or more, and API keys the licence suspends, by reason), `[]` when there is none. `null` under the rule of `package`."
                         }
                       },
-                      "description": "Always every key present, `null` for an absent optional \u2014 never a conditionally-omitted key (the `GET /version` rule)."
+                      "description": "Every key always present, `null` for an absent optional (the `GET /version` rule). Never a customer or a licence id. The package, the caps and their use only for a caller who may read `GET /license`; else `null`."
+                    },
+                    "features": {
+                      "type": "object",
+                      "required": [
+                        "users",
+                        "training",
+                        "embedders",
+                        "backup",
+                        "surface"
+                      ],
+                      "properties": {
+                        "users": {
+                          "type": "boolean",
+                          "description": "Creating, re-roling and deleting accounts."
+                        },
+                        "training": {
+                          "type": "boolean",
+                          "description": "KGE training and link prediction."
+                        },
+                        "embedders": {
+                          "type": "boolean",
+                          "description": "Server-side text embedding."
+                        },
+                        "backup": {
+                          "type": "boolean",
+                          "description": "The scheduled restore drill and the PITR archive. Taking a backup is always available."
+                        },
+                        "surface": {
+                          "type": "boolean",
+                          "description": "The governed-write and link-prediction tools of the MCP adapter. The HTTP routes behind them do not ask for it."
+                        }
+                      },
+                      "description": "Whether the licence grants each feature the UI and the MCP adapter have controls for; on the free tier all `true` but `users`. Not the full list, which is on `GET /license`, and unrelated to `GET /version`'s `features`, which says which routes this build has."
                     }
                   },
-                  "description": "Edition/licence negotiation for the bundled UI's boot sequence (`licensing-02`). PUBLIC (`security: []`), same reasoning as `GET /version`/`GET /auth/config`: the UI reads this before it holds a token. `Cache-Control: no-store`. A SIBLING of `GET /version`, not an extension of it \u2014 `GET /version`'s `features` map is a separate, strict-shape contract (`version_contract.rs`) and this route's `licence` block evolves on its own. Versioned under `/api/v1` unlike its root-level infra siblings, because it is expected to grow."
+                  "description": "Licence state for the bundled UI's boot sequence. PUBLIC (`security: []`), same reasoning as `GET /version`/`GET /auth/config`: the UI reads this before it holds a token. `Cache-Control: no-store`. A SIBLING of `GET /version`, not an extension of it. Versioned under `/api/v1` unlike its root-level infra siblings, because it is expected to grow."
                 }
               }
             }
@@ -3789,6 +4637,15 @@
               "minimum": 0
             },
             "description": "List another user's API keys. Omitted lists the caller's own. Targeting a\ndifferent user requires the admin capability \u2014 otherwise `403`.\n"
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`true` lists every user's API keys: the keys that count toward the\nlicence's connection tokens, whoever owns them. Needs `ManageAnyApiKey`\n(otherwise `403`); `400` together with `user`.\n"
           }
         ]
       },
@@ -3809,7 +4666,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3824,6 +4681,7 @@
           }
         ],
         "x-oxid-permission": "ManageOwnApiKeys",
+        "description": "Mint an API key (shown once). pkg-03: refused with `403 LICENSE_LIMIT_REACHED`\n(`limit: \"tokens\"`, with `plan`) when the connection tokens already reach the\nlicence's `max_tokens`, and with `403 FEATURE_NOT_LICENSED`\n(`feature: \"scoped-tokens\"`) for a key below admin rights (a narrower `role`, or\nan owner who is not admin) without that feature. A key never grants more than\nthe credential creating it: asking for a wider `role` is `403 FORBIDDEN`, and a\nkey asked for without a role by a narrower credential takes that credential's\nrole. The key in the answer, and in `GET /auth/api-keys`, carries `role` (`null`\n= the owner's), `suspended` (refused at use by the licence in force) and\n`suspension`, why (`over_token_cap`, `scoped_tokens_not_licensed`; `null` while\nthe key is not suspended), and `created_by`, who created it:\n`{\"kind\": \"account\", \"id\", \"username\"}`, `{\"kind\": \"bearer_token\", \"label\"}`,\n`{\"kind\": \"host_cli\"}` or `{\"kind\": \"unknown\"}` for a key older than the record.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -3842,6 +4700,13 @@
                   },
                   "user": {
                     "description": "Shape not described yet (Rust `UserId`)."
+                  },
+                  "role": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "pkg-03 \u2014 the key's own role, at most its owner's and its creator's.\nOmitted or `null`: the owner's role (narrowed to the creator's when\nthat is narrower). Anything below admin needs `scoped-tokens`.\n"
                   }
                 },
                 "required": [
@@ -3915,7 +4780,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -4100,6 +4965,7 @@
           "auth"
         ],
         "summary": "GET /auth/me",
+        "description": "The caller's identity and resolved permissions. `role` is what the\ncredential acts as; `user.role` is the account's own role. They differ\nfor an API key that carries a narrower role than its owner (pkg-03).\n",
         "responses": {
           "200": {
             "description": "Success"
@@ -4338,7 +5204,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -4448,7 +5314,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -4487,7 +5353,8 @@
                     "type": [
                       "boolean",
                       "null"
-                    ]
+                    ],
+                    "description": "`true` suspends the account and ends its sessions; it always works and frees the\naccount's place under the licence's `max_users` at once. `false` enables it\nagain, which takes a place and answers `403 LICENSE_LIMIT_REACHED` without one;\nthen nothing of the request's `username`, `role` and `disabled` is applied.\n"
                   },
                   "must_change_password": {
                     "type": [
@@ -4603,11 +5470,17 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "415": {
             "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "422": {
             "$ref": "#/components/responses/Unprocessable"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
         "security": [
@@ -5860,7 +6733,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -5948,7 +6821,8 @@
                           "collection",
                           "class",
                           "auto_type",
-                          "field_count"
+                          "field_count",
+                          "field_mappings"
                         ],
                         "properties": {
                           "collection": {
@@ -5962,6 +6836,49 @@
                           },
                           "field_count": {
                             "type": "integer"
+                          },
+                          "field_mappings": {
+                            "type": "array",
+                            "description": "#2115 \u2014 the field mappings, in the shape POST /collections/_map takes: read them, change them and send them back with `?replace=true`. `field_count` is the length of this list.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "field",
+                                "property",
+                                "type"
+                              ],
+                              "properties": {
+                                "field": {
+                                  "type": "string"
+                                },
+                                "property": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "object",
+                                  "required": [
+                                    "kind"
+                                  ],
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "data_property",
+                                        "object_property",
+                                        "vector_property"
+                                      ]
+                                    },
+                                    "collection": {
+                                      "type": "string"
+                                    },
+                                    "store_inline": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "description": "`collection` (the vector collection) and `store_inline` are present for `vector_property`, and only then."
+                                }
+                              }
+                            }
                           },
                           "embed": {
                             "type": "object",
@@ -6044,7 +6961,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -6101,7 +7018,7 @@
                     "type": "string"
                   },
                   "embed": {
-                    "description": "Shape not described yet (Rust `EmbedConfigDto`)."
+                    "description": "Shape not described yet (Rust `EmbedConfigDto`). Left out, the auto-embed\nconfig in force stays, and the response reports it. `null` removes it\n(`changed: true`), which needs no licence feature.\n"
                   },
                   "field_mappings": {
                     "type": "array",
@@ -6132,7 +7049,7 @@
         "summary": "DELETE /collections/_map/{collection}",
         "responses": {
           "204": {
-            "description": "The collection-to-class mapping was dropped. The documents and the individuals\nthe bridge created are untouched. No body.\n"
+            "description": "The collection-to-class mapping was dropped. The documents and the individuals\nthe bridge created are untouched, and so is the collection's auto-embed config:\nremove that with `embed: null` on `POST /collections/_map`. No body.\n"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -6193,7 +7110,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -6216,7 +7133,7 @@
                 "type": "object",
                 "properties": {
                   "binding": {
-                    "description": "Shape not described yet (Rust `ProvisionBinding`)."
+                    "description": "Shape not described yet (Rust `ProvisionBinding`). A null `embed` in it\nis the same as leaving it out: this operation removes nothing.\n"
                   },
                   "vector": {
                     "description": "Shape not described yet (Rust `ProvisionVector`)."
@@ -7000,6 +7917,7 @@
           "config"
         ],
         "summary": "POST /config/apply",
+        "description": "Every key stands on its own. merge-05 \u2014 a key that needs a feature the\nlicence does not include comes back as `applied: false`, with a `reason`,\n`code: FEATURE_NOT_LICENSED` and `feature`: `embedder.*` needs `embedders`,\n`kge.*` and `inference.*` need `training`. The other keys are unaffected, and\na value that is already in force is never refused for its feature.\n",
         "responses": {
           "200": {
             "description": "Success"
@@ -7096,7 +8014,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -7122,7 +8040,8 @@
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "description": "`openai`: falls back to the stored key, then to `OPENAI_API_KEY`. `openai_compatible`: optional, and falls back only to the key stored for this same endpoint; without one no `Authorization` header is sent. For this provider an empty string DELETES the key stored for the endpoint and goes without one; absent or null keeps it. Never returned by any route."
                   },
                   "collection": {
                     "type": [
@@ -7136,13 +8055,14 @@
                       "integer",
                       "null"
                     ],
-                    "description": "#1468 \u2014 OpenAI's Matryoshka (MRL) `dimensions` parameter: ask for truncated, **server-renormalised** embeddings of this width instead of the model's native one. `text-embedding-3-*` only, and in `1..=native` (3072 for `text-embedding-3-large`, 1536 for `-3-small`); `text-embedding-ada-002` does not support it, and a `dimensions` on it \u2014 or on any provider other than `openai` \u2014 is a `400 BAD_REQUEST` naming what was wrong, never an accepted-and-ignored field. Roughly a third of the index size and of the per-vector distance cost at 1024-d, with the accuracy loss MRL training is designed to make small; truncating the returned vector client-side is NOT equivalent, because it skips the provider's renormalisation. **Omit it for the historical behaviour**: the model's native width. The EFFECTIVE width is what the 200 reports as `dim` and what is persisted, so every database reopen and every server restart rebuilds the embedder at it rather than reverting to native. Not a field of `POST /config/embedder/probe`, which reports the length of a probe vector it actually fetched rather than a persisted choice."
+                    "description": "#1468 \u2014 OpenAI's Matryoshka (MRL) `dimensions` parameter: ask for truncated, **server-renormalised** embeddings of this width instead of the model's native one. `text-embedding-3-*` only, and in `1..=native` (3072 for `text-embedding-3-large`, 1536 for `-3-small`); `text-embedding-ada-002` does not support it, and a `dimensions` on it \u2014 or on any provider other than `openai` and `openai_compatible` \u2014 is a `400 BAD_REQUEST` naming what was wrong, never an accepted-and-ignored field. Roughly a third of the index size and of the per-vector distance cost at 1024-d, with the accuracy loss MRL training is designed to make small; truncating the returned vector client-side is NOT equivalent, because it skips the provider's renormalisation. **Omit it for the historical behaviour**: the model's native width. The EFFECTIVE width is what the 200 reports as `dim` and what is persisted, so every database reopen and every server restart rebuilds the embedder at it rather than reverting to native. For `openai_compatible` it is the width the endpoint returns: stored without asking the endpoint, never sent to it, and a response of another width is an error. Not a field of `POST /config/embedder/probe`, which reports the length of a probe vector it actually fetched rather than a persisted choice."
                   },
                   "endpoint": {
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "description": "The provider's URL. `ollama`: default `http://localhost:11434`. `openai_compatible`: required, the `http(s)` base URL that `/embeddings` is appended to, e.g. `http://localhost:11434/v1`; a URL with credentials, a query or a fragment is a `400`, and redirects are not followed. `openai` always calls api.openai.com, so an endpoint sent with it is a `400`."
                   },
                   "model": {
                     "type": [
@@ -7151,7 +8071,8 @@
                     ]
                   },
                   "provider": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "`fastembed` | `ollama` | `openai` | `openai_compatible` | `manual`. `openai_compatible` is any other server that speaks the OpenAI embeddings API: `model` is sent to it as given and the width is that of the vector it returns."
                   }
                 },
                 "required": [
@@ -7183,7 +8104,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -7200,7 +8121,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "schema-06b step 3 \u2014 diagnose the embedder that is actually serving this\ncollection. The collection's EFFECTIVE config (its own binding if it has\none, otherwise the database default) fills the body fields this request\nomits, and the API key is resolved `request > 0600 sidecar > environment`\n(the precedence `PUT /config/embedder` uses; without this parameter the\nprobe still resolves `request > environment` only). So the diagnostic call\nfor a binding reporting `ready: false` is this parameter plus the body\n`{\"provider\": \"openai\"}` and no key. It is a FILL, never an override:\nevery field the body does send still wins, because silently discarding a\nfield a caller wrote is the defect `deny_unknown_fields` exists to prevent\non this same request shape. `404` for an unknown collection \u2014 diagnosing a\ntypo must not quietly answer about the database default. The response\nechoes `collection` when the parameter was given.\n"
+            "description": "schema-06b step 3 \u2014 diagnose the embedder that is actually serving this\ncollection. The collection's EFFECTIVE config (its own binding if it has\none, otherwise the database default) fills the body fields this request\nomits, and the API key is resolved `request > 0600 sidecar > environment`\n(the precedence `PUT /config/embedder` uses; without this parameter the\nprobe still resolves `request > environment` only). For\n`openai_compatible` the order is `request > the key stored for this\nendpoint`, with or without this parameter, and never the environment. So the diagnostic call\nfor a binding reporting `ready: false` is this parameter plus the body\n`{\"provider\": \"openai\"}` and no key. It is a FILL, never an override:\nevery field the body does send still wins, because silently discarding a\nfield a caller wrote is the defect `deny_unknown_fields` exists to prevent\non this same request shape. `404` for an unknown collection \u2014 diagnosing a\ntypo must not quietly answer about the database default. The response\nechoes `collection` when the parameter was given.\n"
           }
         ],
         "security": [
@@ -7220,13 +8141,15 @@
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "description": "`openai`: falls back to the stored key (only with `?collection=`), then to `OPENAI_API_KEY`. `openai_compatible`: optional, and falls back only to the key stored for this same endpoint; without one no `Authorization` header is sent. For this provider an empty string probes without any key; nothing is stored or deleted. Never returned by any route."
                   },
                   "endpoint": {
                     "type": [
                       "string",
                       "null"
-                    ]
+                    ],
+                    "description": "The provider's URL. `ollama`: default `http://localhost:11434`. `openai_compatible`: required, the `http(s)` base URL that `/embeddings` is appended to, e.g. `http://localhost:11434/v1`; a URL with credentials, a query or a fragment is a `400`, and redirects are not followed. `openai` always calls api.openai.com, so an endpoint sent with it is a `400`."
                   },
                   "model": {
                     "type": [
@@ -7235,7 +8158,8 @@
                     ]
                   },
                   "provider": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "`fastembed` | `ollama` | `openai` | `openai_compatible` | `manual`. `openai_compatible` is any other server that speaks the OpenAI embeddings API: `model` is sent to it as given and the width is that of the vector it returns."
                   }
                 },
                 "required": [
@@ -7301,6 +8225,7 @@
           "config"
         ],
         "summary": "POST /config/plan",
+        "description": "Every key stands on its own. merge-05 \u2014 a key that needs a feature the\nlicence does not include comes back as an entry of `rejected`, with a `reason`,\n`code: FEATURE_NOT_LICENSED` and `feature`: `embedder.*` needs `embedders`,\n`kge.*` and `inference.*` need `training`. The other keys are unaffected, and\na value that is already in force is never refused for its feature.\n",
         "responses": {
           "200": {
             "description": "Success"
@@ -7356,7 +8281,7 @@
           "config"
         ],
         "summary": "POST /config/rollback",
-        "description": "prod-05 W3 (#875) \u2014 restore the configuration of an earlier revision from\n`GET /config/history`.\n\nIt drives the diff between the live config and the target snapshot through\n`/config/apply`'s own per-key machinery, so it inherits that endpoint's\nhonesty: a key that differs but is NOT runtime-mutable comes back\n`applied: false` with a restart reason instead of silently \"succeeding\".\n`rolled_back` is the top-line answer \u2014 `false` whenever ANY key could not be\nreverted, which makes a partial rollback unmistakable.\n\nA rollback APPENDS a new revision (`source: rollback`); history is never\nrewritten. A target that was never recorded or has been evicted from the\nbounded ring is a **200** with `rolled_back: false` and a `reason`, not a\n4xx \u2014 callers of this family discriminate on the boolean.\n\nThe live embedder is database metadata rather than a config field, so an\nembedder change is reported in `manual` (with `PUT /config/embedder` as the\nremedy) rather than half-reverted.\n",
+        "description": "prod-05 W3 (#875) \u2014 restore the configuration of an earlier revision from\n`GET /config/history`.\n\nIt drives the diff between the live config and the target snapshot through\n`/config/apply`'s own per-key machinery, so it inherits that endpoint's\nhonesty: a key that differs but is NOT runtime-mutable comes back\n`applied: false` with a restart reason instead of silently \"succeeding\".\n`rolled_back` is the top-line answer \u2014 `false` whenever ANY key could not be\nreverted, which makes a partial rollback unmistakable.\n\nA rollback APPENDS a new revision (`source: rollback`); history is never\nrewritten. A target that was never recorded or has been evicted from the\nbounded ring is a **200** with `rolled_back: false` and a `reason`, not a\n4xx \u2014 callers of this family discriminate on the boolean.\n\nmerge-05 \u2014 a key that needs a feature the licence does not include comes\nback `applied: false` with `code: FEATURE_NOT_LICENSED` and `feature`, as in\n`/config/apply`.\n\nThe live embedder is database metadata rather than a config field, so an\nembedder change is reported in `manual` (with `PUT /config/embedder` as the\nremedy) rather than half-reverted.\n",
         "responses": {
           "200": {
             "description": "Success"
@@ -7580,7 +8505,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -7939,7 +8864,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -8065,7 +8990,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -8316,7 +9241,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -8524,7 +9449,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9136,7 +10061,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9210,7 +10135,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9349,7 +10274,7 @@
           "vectors"
         ],
         "summary": "POST /entities/batch",
-        "description": "Assert MANY compound entities, each shaped exactly like a `POST /entities` body. `atomic` decides whether a failing row takes its siblings down with it; without it the batch is best-effort and a partial write is the documented outcome. Per-entity `gate` and `require_refs` inside `entities[]` are IGNORED \u2014 the batch-level flags govern, so one consistency pass and one reference check cover the whole batch, which also lets a row reference a sibling row in either order. Validation refusals name the offending row as `entities[i]`.",
+        "description": "Assert MANY compound entities, each shaped exactly like a `POST /entities` body. `atomic` decides whether a failing row takes its siblings down with it; without it the batch is best-effort and a partial write is the documented outcome. Per-entity `gate` and `require_refs` inside `entities[]` are IGNORED \u2014 the batch-level flags govern, so one consistency pass and one reference check cover the whole batch, which also lets a row reference a sibling row in either order. Validation refusals name the offending row as `entities[i]`. D14 \u2014 a batch whose new entities would take the server past the licence's entity cap is refused as a whole, with or without `atomic`, before anything is written, with `403 LICENSE_LIMIT_REACHED` naming the package, the cap, the current count and how to get more. Counted are the rows' IRIs and the targets of their object properties that are not an entity yet; a repeat counts once and an update of an existing entity not at all. Only a concurrent write that takes the room after that check can still leave a best-effort row refused, with the same fields in its `results[]` entry.",
         "responses": {
           "200": {
             "description": "Success"
@@ -9361,7 +10286,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9631,7 +10556,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -9953,7 +10878,7 @@
               ],
               "default": "abox"
             },
-            "description": "schema-07 \u00a71.1. Default `abox` \u2014 today's unchanged behaviour: TBox +\nABox + annotations, admission-gated at the memory soft watermark\n(`507`) because the writer materializes the whole document in RAM,\nscaling with the individual count. `tbox` writes class/property\ndeclarations, every TBox/RBox axiom, class-level annotations and the\n`oxid:schema` projection, and omits every `ClassAssertion`,\nobject/data-property assertion, individual-subject annotation and\nindividual declaration; bounded by TBox size, so it skips the\nadmission check.\n"
+            "description": "schema-07 \u00a71.1. Default `abox` \u2014 today's unchanged behaviour: TBox +\nABox + annotations. The server builds the whole document in memory\nbefore it sends it, so with a memory budget the request is deferred\nwith a retryable `503 UNAVAILABLE` while the estimated size of the\nexport does not fit under the hard watermark. `tbox` writes class/property\ndeclarations, every TBox/RBox axiom, class-level annotations and the\n`oxid:schema` projection, and omits every `ClassAssertion`,\nobject/data-property assertion, individual-subject annotation and\nindividual declaration; bounded by TBox size, so it skips the\nsize check (at the hard watermark itself it is deferred like every\nexport).\n"
           }
         ]
       }
@@ -10073,7 +10998,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -10185,7 +11110,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -10733,7 +11658,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -10991,7 +11916,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -11069,7 +11994,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -11229,7 +12154,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -11490,7 +12415,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -11594,6 +12519,7 @@
           "vectors"
         ],
         "summary": "POST /insert/batch",
+        "description": "Best-effort: a row that fails is reported and its siblings stay written.\nmerge-05 \u2014 a row whose `text` would have to be embedded, on a licence without\nthe `embedders` feature, is such a row: its entry in `results[]` carries\n`code: FEATURE_NOT_LICENSED` and `feature` beside `error`. The same holds for\n`POST /entities/batch` without `atomic`; with it the batch is refused.\nD14 \u2014 the licence's entity cap is not such a row: a batch whose new entities\n(IRIs not an entity yet, and the targets of their links; a repeat counts\nonce, an update of an existing entity not at all) would take the server past\nthe cap is refused as a whole with `403 LICENSE_LIMIT_REACHED`, which names\nthe package, the cap, the current count and how to get more, and nothing of\nit is applied. The same holds for `POST /entities/batch`, with or without\n`atomic`. Only a concurrent write that takes the room between that check and\nthe commits can still leave a row refused by the database: its entry then\ncarries `code: LICENSE_LIMIT_REACHED`, `limit`, `max`, `current`, `plan` and\nthe `message` of the whole-request refusal, and the cap itself is never\ncrossed.\n",
         "responses": {
           "200": {
             "description": "Success"
@@ -11605,7 +12531,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -11649,6 +12575,151 @@
             }
           }
         }
+      }
+    },
+    "/license": {
+      "get": {
+        "operationId": "getLicense",
+        "tags": [
+          "license"
+        ],
+        "summary": "GET /license",
+        "responses": {
+          "200": {
+            "description": "Two bodies, by server mode. With a licence in force (`mode: licensed`) it answers `LicenseInfo`. On the built-in free tier (`mode: free`: no licence, a refused one, or one expired past its grace period) it answers `LicenseFree`: the verdict, the reason, the path a licence file is expected at, and the limits and usage of the free tier, never a claim from the licence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LicenseInfo"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseFree"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-oxid-permission": "ReadSchema"
+      },
+      "put": {
+        "operationId": "putLicense",
+        "tags": [
+          "license"
+        ],
+        "summary": "PUT /license",
+        "requestBody": {
+          "required": true,
+          "description": "The licence token as text, exactly as in a licence file (one token per line). At most 64 KiB.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The licence verified, was written to the licence file and is in force. The body is what `GET /license` now answers. Needs `ConfigureServer` in every mode. A licence moves the server from the free tier to `licensed` at once; where it gives the thread pools another core count, `restart_required` says so and a restart applies it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The token does not verify, or its licence has expired past the grace period. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicenseUploadRefused"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "408": {
+            "description": "The body did not arrive within 10 seconds. This is the operation's own limit, not `[server.limits].request_timeout_secs`. `{error, code}` with `REQUEST_TIMEOUT`. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The upload cannot replace the licence. Nothing changed. `LICENSE_SOURCE_ENV`: it comes from the inline environment variable, which would override the upload at the next boot. `LICENSE_PATH_NOT_WRITABLE`: the licence file is a symlink (a mounted Kubernetes secret) or is on a read-only mount. `licence.upload_allowed` on `GET /api/v1/instance` is `false` whenever this call would answer 409.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LicenseSourceConflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LicensePathNotWritable"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB, the cap this operation has of its own below `[server.limits].max_body_mb`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-oxid-permission": "ConfigureServer"
       }
     },
     "/metrics": {
@@ -11846,7 +12917,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrLimit"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -12005,7 +13076,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -12179,7 +13250,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -12291,6 +13362,7 @@
                     "checks",
                     "uptime_seconds",
                     "version",
+                    "licence_mode",
                     "format_version",
                     "wal_format_version",
                     "delta_format_version",
@@ -12320,6 +13392,17 @@
                     "version": {
                       "type": "string",
                       "description": "The server's crate version (`CARGO_PKG_VERSION`)."
+                    },
+                    "licence_mode": {
+                      "type": "string",
+                      "enum": [
+                        "licensed",
+                        "free"
+                      ],
+                      "description": "What the licence lets this node do, as `licence.mode` on `GET /api/v1/instance`. Not part of `degraded`, and a node on the free tier is still 200."
+                    },
+                    "backup": {
+                      "$ref": "#/components/schemas/BackupPosture"
                     },
                     "format_version": {
                       "type": "integer",
@@ -12949,7 +14032,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeatureOrLimit"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -13016,7 +14099,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrFeature"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"

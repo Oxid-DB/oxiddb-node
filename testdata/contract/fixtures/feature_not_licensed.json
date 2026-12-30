@@ -1,0 +1,7 @@
+{
+  "code": "FEATURE_NOT_LICENSED",
+  "docs": "https://oxid-db.com/licensing",
+  "error": "feature_not_licensed",
+  "feature": "users",
+  "message": "The licence of this server, or the free tier without one, does not include the `users` feature, which this request needs. Administrator accounts keep signing in. Other accounts are kept but cannot sign in until a licence includes it; an account can still be disabled, deleted or given another password."
+}

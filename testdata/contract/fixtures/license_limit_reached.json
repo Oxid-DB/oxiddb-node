@@ -1,0 +1,10 @@
+{
+  "code": "LICENSE_LIMIT_REACHED",
+  "current": 1,
+  "docs": "https://oxid-db.com/licensing",
+  "error": "license_limit_reached",
+  "limit": "entities",
+  "max": 1,
+  "message": "The `developer` package of this server allows 1 entities, there are 1, and this request would add more. Nothing of it was applied. Reads, updates and deletes keep working. To get more, remove what you no longer need, or install a licence that allows more (`PUT /license`, or replace the licence file): https://oxid-db.com/licensing",
+  "plan": "developer"
+}

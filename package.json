@@ -1,6 +1,6 @@
 {
   "name": "@oxiddb/node",
-  "version": "0.9.24",
+  "version": "0.9.27",
   "description": "Node.js HTTP client for Oxid-DB (neurosymbolic ontology + vector database)",
   "license": "MIT",
   "type": "module",

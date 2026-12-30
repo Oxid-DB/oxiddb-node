@@ -166,9 +166,10 @@ export interface MvccReport {
 export type HardwareSource = "cgroup_v2" | "cgroup_v1" | "host" | "unknown";
 
 /**
- * The `cores` half of {@link Hardware} (hw-02, server ≥ 0.9.22). Two counts,
- * because they legitimately differ: `usable` FLOORS a fractional CPU quota and
- * `licensed` ROUNDS IT UP, so `--cpus=1.5` is `usable: 1`, `licensed: 2`.
+ * The `cores` half of {@link Hardware} (hw-02, server ≥ 0.9.22). `usable` and
+ * `licensed` legitimately differ: `usable` FLOORS a fractional CPU quota and
+ * `licensed` ROUNDS IT UP, so `--cpus=1.5` is `usable: 1`, `licensed: 2`. What
+ * the server runs with is `effective`.
  */
 export interface HardwareCores {
   /** Logical processors of the HOST — unchanged by a CPU quota or a cpuset. */
@@ -186,12 +187,23 @@ export interface HardwareCores {
    */
   cpuset: number | null;
   /**
-   * `std::thread::available_parallelism()` — what the server's Tokio pool
-   * actually sized itself from. A fractional quota FLOORS (`--cpus=1.5` → `1`).
+   * The cores the server may use now, before any licence limit:
+   * `std::thread::available_parallelism()`. A fractional quota FLOORS
+   * (`--cpus=1.5` → `1`).
    */
   usable: number;
-  /** `max(1, min(cpuset, ceil(quota)))`, defaulting to `host_logical`; can sit one above `usable`. */
+  /**
+   * `max(1, min(cpuset, ceil(quota)))`, defaulting to `host_logical`; can sit one
+   * above `usable`. The count a licence is measured against, NOT the number of
+   * cores the licence allows.
+   */
   licensed: number;
+  /**
+   * The cores the server sized its thread pools from: the smaller of `usable`
+   * and the licence's core limit, both as they were when the server started, so
+   * another licence changes it at the next restart. Absent on older servers.
+   */
+  effective?: number;
   source: HardwareSource;
 }
 
@@ -278,6 +290,94 @@ export interface AdminCheckpointResponse {
   /** Whether this call landed a deferred bulk import on disk. */
   bulk_import_landed: boolean;
 }
+
+// --- licence (`GET|PUT /license`) ---------------------------------------------
+
+/** The caps of a licence. `null` is unlimited. */
+export interface LicenseLimits {
+  max_cores: number | null;
+  max_nodes: number | null;
+  max_entities: number | null;
+  max_collections: number | null;
+  max_users: number | null;
+}
+
+/** Usage against each limit. `null` is not measured. */
+export interface LicenseUsage {
+  cores: number | null;
+  nodes: number | null;
+  entities: number | null;
+  collections: number | null;
+  users: number | null;
+}
+
+/** What the licence says about cluster mode, as the server reads it. */
+export interface LicenseCluster {
+  /** The licence includes cluster mode. Read this, not `features` and `limits`. */
+  licensed: boolean;
+  /** Most voting members of one cluster. `null` is no cap, and also what a licence without cluster mode carries. */
+  max_voters: number | null;
+}
+
+/** `GET /license` while a licence is in force, and the body of `PUT /license`. */
+export interface LicenseInfo {
+  status: "valid" | "grace";
+  mode: "licensed";
+  /** Licence format version. */
+  fmt: number;
+  /** Name of the plan that was sold. For display; branch on `features` and `limits`. */
+  plan: string;
+  customer: string;
+  sub: string;
+  env: string;
+  /** RFC 3339, UTC. */
+  expires_at: string;
+  /** RFC 3339, UTC. After it the server falls back to the built-in free tier. */
+  grace_until: string;
+  limits: LicenseLimits;
+  features: string[];
+  jti: string;
+  previous_jti?: string;
+  kid: string;
+  /** Number of tokens in the licence file. Absent when it holds one. */
+  tokens?: number;
+  /** Which token, from 1, gave this verdict. Absent when the file holds one. */
+  token?: number;
+  /** A file path, or `$OXD_LICENSE`. */
+  source: string;
+  /** Required like `usage` and `restart_required`: these types mirror the spec of the server release they ship with. A server from before this member does not send it. */
+  cluster: LicenseCluster;
+  usage: LicenseUsage;
+  /** The running server was started for another core count than this licence gives; a restart applies it. */
+  restart_required: boolean;
+}
+
+/**
+ * `GET /license` while the server runs on the built-in free tier: no licence, a
+ * refused one, or one expired past its grace period. The tier is `FREE`: every
+ * feature but `users`, `scoped-tokens` and `cluster`; 1 core, 1 node, 50 000
+ * entities, no collections cap, 1 user, 1 connection token.
+ * Carries no claim from the licence.
+ */
+export interface LicenseFree {
+  status: "missing" | "invalid" | "expired";
+  mode: "free";
+  /** Stable token for why the licence was refused. Present only when `invalid`. */
+  reason?: string;
+  /** The file the server reads its licence from. `null` when it comes from `$OXD_LICENSE`. */
+  expected_path: string | null;
+  /** The limits of the free tier. */
+  limits: LicenseLimits;
+  /** The features of the free tier: `["core"]`. */
+  features: string[];
+  cluster: LicenseCluster;
+  usage: LicenseUsage;
+  /** The running server was started for another core count than the free tier gives; a restart applies it. */
+  restart_required: boolean;
+}
+
+/** `GET /license` — discriminate on `mode`. */
+export type LicenseResponse = LicenseInfo | LicenseFree;
 
 // --- query statistics (`GET|DELETE /admin/query-stats`) ------------------------
 

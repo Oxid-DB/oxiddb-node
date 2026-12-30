@@ -21,6 +21,7 @@ import type {
   AddAxiomRequest,
   ActionResult,
 } from "./types/governance.js";
+import type { WhyRequest, WhyResponse } from "./types/why.js";
 import type { PredictLinksRequest, PredictLinksResponse } from "./types/kge.js";
 import type { EntityUpsertRequest, EntityUpsertResponse } from "./types/dx.js";
 import type {
@@ -91,7 +92,7 @@ function seg(value: string): string {
  *   timestamp, so it can never appear in an `AS OF` result, inside a transaction or
  *   out of it.
  * - **`GET` routes still refuse `?txn=`** (`400 TXN_READ_UNSUPPORTED`). That is why
- *   the read methods here are the six `POST` ones and not, say, `individual()`. Use
+ *   the read methods here are the seven `POST` ones and not, say, `individual()`. Use
  *   `query()` to read an individual you have just staged.
  */
 export class Transaction {
@@ -557,6 +558,22 @@ export class Transaction {
       this.#inTxn("/consistency/check"),
       { json: req ?? {}, opts },
     );
+  }
+
+  /**
+   * `POST /why?txn={id}` — justify a conclusion **given what this transaction has
+   * staged**. The same call as the client's `why()`; read-only.
+   *
+   * A staged write drops the classification, and `why()` does not rebuild it: it
+   * answers `classified: false` until a `query()` on this transaction that uses
+   * inference (e.g. `IS-A`) has run.
+   */
+  async why(req: WhyRequest, opts?: RequestOpts): Promise<WhyResponse> {
+    this.#assertActive();
+    return this.#transport.requestJson<WhyResponse>("POST", this.#inTxn("/why"), {
+      json: req,
+      opts,
+    });
   }
 
   /** `POST /predict-links?txn={id}` — KGE link prediction, vetted against this

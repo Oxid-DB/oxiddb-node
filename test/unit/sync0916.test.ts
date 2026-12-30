@@ -28,6 +28,8 @@ import {
   type IndividualSimilarResponse,
   type ListClassSchemasResponse,
   type ListClassesResponse,
+  type MappingInfo,
+  type MappingsResponse,
   type MemoryReport,
   type OntologyResponse,
   type OxidErrorCode,
@@ -313,6 +315,22 @@ describe("sync0916 — request shapes (mocked transport)", () => {
     expect(d.deleted).toBe(1);
     await client().collectionOrphans("default");
     expect(calls[3]!.url).toBe("http://oxd.test/collections/default/_orphans");
+  });
+
+  // #2115 — what listMappings returns can be sent back; an older server only counts.
+  it("listMappings: field_mappings has the shape registerMapping takes", async () => {
+    const fx = fixture<MappingsResponse>("mappings_list.json");
+    mockFetch(jsonResponse(fx));
+    const people = (await client().listMappings()).mappings[0]!;
+    expectShape<MappingInfo>(people, {
+      collection: "req",
+      class: "req",
+      auto_type: "req",
+      field_count: "req",
+      field_mappings: "opt",
+    });
+    await client().registerMapping({ collection: "people", class: "Person", field_mappings: people.field_mappings! }, { replace: true });
+    expect(JSON.parse(calls[1]!.body as string).field_mappings).toEqual(fx.mappings[0]!.field_mappings);
   });
 
   it("registerMapping: ?replace=true; old request bytes unchanged when unset", async () => {
@@ -725,6 +743,7 @@ describe("sync0916 — recorded 0.9.16 fixtures decode into the SDK types, key b
       cpuset: "req",
       usable: "req",
       licensed: "req",
+      effective: "opt",
       source: "req",
     });
     expectShape<NonNullable<MemoryReport["hardware"]>["memory"]>(m.hardware!.memory, {
@@ -735,11 +754,13 @@ describe("sync0916 — recorded 0.9.16 fixtures decode into the SDK types, key b
     });
     expect(m.allocator).toEqual({ config: null, kind: "noop", last_reclaim: null, stats: null });
     expect(m.mvcc).toEqual({ latest_ts: 0, oldest_ts: 0, ontology_versions: 1 });
-    // Uncapped host: no quota, no cpuset, and the three core counts agree.
+    // Uncapped host: no quota, no cpuset, and the three detected counts agree. The
+    // free tier runs the pools on one core.
     expect(m.hardware!.cores.source).toBe("host");
     expect(m.hardware!.cores.quota).toBeNull();
     expect(m.hardware!.cores.usable).toBe(m.hardware!.cores.host_logical);
     expect(m.hardware!.cores.licensed).toBe(m.hardware!.cores.host_logical);
+    expect(m.hardware!.cores.effective).toBe(1);
     expect(m.hardware!.memory.limit_bytes).toBe(m.hardware!.memory.host_total);
     expect(m.hardware!.memory.cgroup_limit).toBeNull();
     expect(m.vector_collections[0]!.non_unit).toBe(0);

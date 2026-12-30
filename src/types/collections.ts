@@ -10,7 +10,7 @@ export type Quantization = "none" | "sq8" | "binary";
  * A collection descriptor, as returned by `GET /collections` and embedded in
  * `GET /schema`. Note the field is `dimensions` (not `dim`), and `metric` is the
  * canonical lowercase metric string
- * (`"cosine"` | `"l2"` | `"ip"` | `"manhattan"`) — as of server 0.10.0 (DEC-2
+ * (`"cosine"` | `"l2"` | `"ip"` | `"manhattan"`) — as of server 0.9.27 (DEC-2
  * A1); servers ≤ 0.9.x emitted the Debug casing (`"Cosine"` | `"L2"` | …).
  */
 export interface CollectionInfo {

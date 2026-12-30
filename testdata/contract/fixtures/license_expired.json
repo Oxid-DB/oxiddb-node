@@ -1,0 +1,45 @@
+{
+  "cluster": {
+    "licensed": false,
+    "max_voters": null
+  },
+  "expected_path": "/etc/oxid/oxid.license",
+  "features": [
+    "core",
+    "embedders",
+    "training",
+    "backup",
+    "audit",
+    "surface"
+  ],
+  "limits": {
+    "max_collections": null,
+    "max_cores": 1,
+    "max_entities": 50000,
+    "max_nodes": 1,
+    "max_tokens": 1,
+    "max_users": 1
+  },
+  "mode": "free",
+  "not_in_force": {
+    "customer": "Acme Hospital",
+    "env": "production",
+    "expires_at": "2025-06-15T15:06:40Z",
+    "grace_until": "2025-07-15T15:06:40Z",
+    "jti": "01JEXAMPLEJTI0000000000002",
+    "plan": "quartz",
+    "valid_from": null
+  },
+  "refused_source": "/etc/oxid/oxid.license",
+  "restart_required": false,
+  "status": "expired",
+  "usage": {
+    "collections": 1,
+    "cores": 4,
+    "entities": 0,
+    "nodes": null,
+    "tokens": 0,
+    "users": 0
+  },
+  "warnings": []
+}

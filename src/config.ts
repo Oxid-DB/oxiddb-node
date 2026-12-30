@@ -8,7 +8,7 @@
  * minor it is tested against (the SDK is pinned to the exact server version,
  * pre-1.0); keep this in lockstep with the workspace version in `Cargo.toml`.
  */
-export const SDK_VERSION = "0.9.24";
+export const SDK_VERSION = "0.9.27";
 
 /** Per-call overrides accepted by every endpoint method. */
 export interface RequestOpts {

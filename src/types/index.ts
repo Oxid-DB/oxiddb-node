@@ -148,6 +148,18 @@ export type {
   ActionResult,
 } from "./governance.js";
 export type {
+  WhyRequest,
+  WhyResponse,
+  WhyConclusion,
+  WhyWitness,
+  WhyAxiom,
+  WhyClassExpr,
+  WhyStep,
+  WhyRule,
+  WhyUncitable,
+  WhyViolation,
+} from "./why.js";
+export type {
   PredictLinksRequest,
   LinkCandidate,
   PredictLinksResponse,
@@ -198,6 +210,12 @@ export type {
   HeapDumpOutcome,
   AdminMemoryReclaimResponse,
   AdminCheckpointResponse,
+  LicenseCluster,
+  LicenseInfo,
+  LicenseLimits,
+  LicenseFree,
+  LicenseResponse,
+  LicenseUsage,
   QueryStatsSort,
   QueryStatsOpts,
   QueryStatsStages,

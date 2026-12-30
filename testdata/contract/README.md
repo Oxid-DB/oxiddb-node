@@ -3,16 +3,12 @@
 The one piece of shared infrastructure across the seven Oxid-DB SDKs
 (`@oxiddb/node`, `@oxiddb/web`, `oxiddb-client` Python, Go, Java, .NET, PHP).
 It pins the server's HTTP wire shape so the SDKs cannot silently drift from the
-server or from each other (sdk-00 §6). Current baseline: **engine 0.9.16** (workspace
-`Cargo.toml`; the corpus needs a server **>= 0.9.10** — the `collection-create` fixture pins
-the `hnsw` block, which servers before 0.9.10 omit), **104 scenarios** in `scenarios.json` /
-93 files under `fixtures/` (schema-06 of 2026-10-18 added 5 scenarios and no fixture — the
-multi-vector `POST /entities` write plus a create/drop pair for EACH of the two collections it
-targets, all five with complete INLINE expectations because `openapi/gate-g4.mjs`'s
-`PARTIAL_CEILING` is saturated at 4; the 0.9.16 fleet sync of 2026-10-15 added 16 scenarios and 13
-recordings for the routes and flags the seven SDKs gained typed methods for: `_drift`,
-`classes`/`inferred` on `/query` and `_similar`, the class-schema reads, `/health/live|query`,
-`/config/plan`, `/export/owl`, `/collections/{name}` and `GET /classes`)
+server or from each other (sdk-00 §6). Current baseline: **engine 0.9.27** (workspace
+`Cargo.toml`, the same version every SDK declares — `scripts/check_sdk_version_lockstep.py`).
+The corpus targets that server only; older servers are not supported. **112 scenarios** in
+`scenarios.json` / 108 files under `fixtures/` (107 JSON + `metrics_excerpt.txt`).
+`python3 sdk/_contract/validate_contract.py` prints the live counts on every run; trust it
+over this paragraph.
 
 ⛔ **TWO CLASSES OF FIXTURE, AND ONLY ONE OF THEM IS A CONTRACT** (GitHub #1037). Read this
 before you trust a byte, and before you "fix" a drift by re-recording it.
@@ -22,8 +18,8 @@ before you trust a byte, and before you "fix" a drift by re-recording it.
 | **deep-compared** — some scenario in `scenarios.json` names it as `expect.body_match.value` | `harness/run.ts` **plus all seven** SDK contract suites fetch the live response and diff it key-for-key | reds all seven at once — this is what caught `reasoner_fragment.json` on #1035 |
 | **documentation** — referenced by no scenario | `openapi/gate-g4.mjs` validates its SHAPE against the declared OpenAPI response schema (bound in `openapi/fixture-map.json`). **Nothing compares it to a live server.** | nothing. The response schemas are `additionalProperties`-open, so a three-release-stale body validates happily |
 
-The split on `cd478e0f` was **54 deep-compared / 19 documentation**; after the 0.9.16 fleet
-sync it is **71 deep-compared / 21 documentation** (+1 non-JSON, `metrics_excerpt.txt`). `python3 sdk/_contract/validate_contract.py` prints it on every run,
+The split on `cd478e0f` was **54 deep-compared / 19 documentation**; at 0.9.27 it is
+**73 deep-compared / 34 documentation** (+1 non-JSON, `metrics_excerpt.txt`). `python3 sdk/_contract/validate_contract.py` prints it on every run,
 DERIVES it from `scenarios.json` rather than a list, and RATCHETS it: the deep-compared count
 may not fall, because every way this corpus loses coverage is a small quiet edit — dropping
 one scenario's `body_match` is a three-line deletion inside a 48 KB file and reds nothing

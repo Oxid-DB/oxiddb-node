@@ -159,7 +159,7 @@ export const VOLATILE = {
     ["$.entries[*].p50_micros", "measured duration. MEASURED."],
     ["$.entries[*].stages.*", "every per-stage duration in the breakdown (logical/vector/document/aggregation µs). MEASURED."],
   ],
-  // licensing-02 — `GET /api/v1/instance`. `$.version` is NOT here, on purpose
+  // `GET /api/v1/instance`. `$.version` is NOT here, on purpose
   // and for the same reason `version_response.json` keeps its own: it is the
   // crate version, a deliberate per-release diff line, not run noise. The two
   // `build` fields are a different thing entirely — they are set by
@@ -168,6 +168,7 @@ export const VOLATILE = {
   "instance_response.json": [
     ["$.build.commit", "the git sha `build.rs` stamps into the binary — a property of the checkout that built it, not of the wire. Differs on every commit."],
     ["$.build.date", "the build timestamp from the same build script. Differs on every build of the same source."],
+    ["$.licence.usage.cores", "pkg-05: the cores THIS HOST has (`usage.cores` is detected, not counted from the seed). MEASURED 18 on the capturing Mac."],
   ],
   "ready_response.json": [
     ["$.uptime_seconds", "how long THIS server has been up. MEASURED 15 → 7."],

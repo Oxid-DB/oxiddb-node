@@ -76,6 +76,26 @@ function oxd(dbPath: string, ...args: string[]): string[] {
 }
 
 /**
+ * Throw when the server runs on the free tier. A server without a valid licence
+ * boots and serves `core` up to the free-tier limits, then refuses a paid
+ * feature or the 6th collection with a 403, which reads like a client bug. A
+ * server that predates the licence has no `mode`.
+ */
+async function assertLicensed(url: string): Promise<void> {
+  const res = await fetch(`${url}/api/v1/instance`);
+  if (!res.ok) return;
+  const { licence } = (await res.json()) as {
+    licence?: { mode?: string; message?: string | null };
+  };
+  if (licence?.mode !== "free") return;
+  throw new Error(
+    `the oxd server runs on the free tier: it has no valid licence (${licence.message ?? "no reason given"}). ` +
+      `Set OXD_LICENSE_PATH or OXD_LICENSE. With a debug build (OXD_BINARY=target/debug/oxd): ` +
+      `export OXD_LICENSE_PATH="$(bash scripts/dev-licence.sh)"`,
+  );
+}
+
+/**
  * Boot a real oxd-server on a free port over a fresh temp DB, poll `/health`
  * until reachable, and return a handle with a `stop()` that kills the process
  * and removes the temp dir.
@@ -148,6 +168,13 @@ export async function startServer(opts: StartOptions): Promise<RunningServer> {
       throw new Error(`server did not become healthy within 10s at ${url}`);
     }
     await new Promise((r) => setTimeout(r, 200));
+  }
+  try {
+    await assertLicensed(url);
+  } catch (e) {
+    child.kill("SIGKILL");
+    rmSync(dir, { recursive: true, force: true });
+    throw e;
   }
 
   const stop = async (): Promise<void> => {

@@ -304,11 +304,12 @@ write("ready_response.json", await get("/ready"));          // + the three 0.9.1
 // Do NOT add a scenario that deep-compares this fixture without first
 // ignore_path'ing `$.version`.
 write("version_response.json", await get("/version"));
-// licensing-02 — `GET /api/v1/instance`, the edition/licence block the UI reads
-// before it holds a token. A SIBLING of `/version`, not an extension of it, so it
-// gets its own fixture. `$.build.commit`/`$.build.date` are redacted (see
-// `determinism.mjs`); `$.edition` and the `licence.state` of `not_applicable` are
-// the contract this records — a Community build must never answer anything else.
+// `GET /api/v1/instance` — the licence block the UI reads before it holds a token.
+// A SIBLING of `/version`, not an extension of it, so it gets its own fixture.
+// `$.build.commit`/`$.build.date` are redacted (see `determinism.mjs`). The server
+// under capture must run a licence that grants every feature, passed inline in
+// `$OXD_LICENSE`: that is what makes `licence.state` `valid`, `upload_allowed`
+// false and all four `features` true in the recorded body.
 write("instance_response.json", await get("/api/v1/instance"));
 write("classes_list.json", await get("/classes"));
 write("query_stats.json", await get("/admin/query-stats")); // populated by the queries captured above

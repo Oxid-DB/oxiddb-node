@@ -39,6 +39,11 @@ export class OxidNetworkError extends OxidError {
  * `DEFAULT_COLLECTION_UNRESOLVED`, `DOCUMENT_COLLECTION_NOT_FOUND`,
  * `EMBEDDER_FAILED`, `EMBEDDER_UNAVAILABLE`, `ENTITY_NOT_IN_COLLECTION`,
  * `UNKNOWN_CLASS`, `UNKNOWN_IRI`, `VECTOR_COLLECTION_NOT_FOUND`.
+ *
+ * Newer than 0.9.16: the `LICENSE_*` codes. A `403` is `FEATURE_NOT_LICENSED` (the licence
+ * does not include the feature that `feature` in the body names) or `LICENSE_LIMIT_REACHED`
+ * (it allows no more of what `limit` in the body names, with `max` and `current`) and not
+ * only `FORBIDDEN`.
  */
 export type OxidErrorCode =
   | "BACKUP_WOULD_LOSE_DATA"
@@ -59,6 +64,7 @@ export type OxidErrorCode =
   | "EMBEDDER_UNAVAILABLE"
   | "EMBED_CONFIG_CHANGED"
   | "ENTITY_NOT_IN_COLLECTION"
+  | "FEATURE_NOT_LICENSED"
   | "FORBIDDEN"
   | "INTERNAL"
   | "INVALID_BODY"
@@ -66,6 +72,10 @@ export type OxidErrorCode =
   | "INVALID_JSON"
   | "IN_MEMORY_NO_BUNDLE"
   | "IN_MEMORY_NO_IMPORT"
+  | "LICENSE_LIMIT_REACHED"
+  | "LICENSE_PATH_NOT_WRITABLE"
+  | "LICENSE_REFUSED"
+  | "LICENSE_SOURCE_ENV"
   | "LIMIT_TOO_LARGE"
   | "METHOD_NOT_ALLOWED"
   | "MISSING_FIELD"
@@ -85,6 +95,7 @@ export type OxidErrorCode =
   | "RESTORE_ALREADY_STAGED"
   | "ROUTE_MOVED"
   | "SCHEMA_INVALID"
+  | "TOKEN_SUSPENDED"
   | "TOO_MANY_REQUESTS"
   | "TXN_ACTIVE"
   | "TXN_NOT_FOUND"

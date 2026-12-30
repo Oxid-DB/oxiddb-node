@@ -120,16 +120,23 @@ export interface ClassifyResponse {
   derived_role_assertions?: number;
 }
 
-export type EmbedderProvider = "fastembed" | "ollama" | "openai" | "manual";
+export type EmbedderProvider = "fastembed" | "ollama" | "openai" | "openai_compatible" | "manual";
 
 /** `PUT /config/embedder` body. Required fields vary by provider. */
 export interface EmbedderConfigRequest {
   provider: EmbedderProvider;
-  /** Model name — required for `ollama` and `openai`; defaults for `fastembed`. */
+  /** Model name — required for `ollama`, `openai` and `openai_compatible`; defaults for `fastembed`. */
   model?: string;
-  /** Ollama endpoint URL (e.g. "http://localhost:11434"). */
+  /**
+   * Endpoint URL for `ollama` (default "http://localhost:11434") and base URL for
+   * `openai_compatible` (required, e.g. "http://localhost:11434/v1"). Refused
+   * with `openai`.
+   */
   endpoint?: string;
-  /** OpenAI key — falls back to the server's `OPENAI_API_KEY` env var. */
+  /**
+   * `openai`: falls back to the server's `OPENAI_API_KEY` env var.
+   * `openai_compatible`: optional, sent to `endpoint` only.
+   */
   api_key?: string;
 }
 
@@ -151,11 +158,11 @@ export interface EmbedderConfigResponse {
 export interface EmbedderConfigStatus {
   ok: boolean;
   ready: boolean;
-  /** `"manual"` | `"fastembed"` | `"ollama"` | `"openai"`. */
+  /** `"manual"` | `"fastembed"` | `"ollama"` | `"openai"` | `"openai_compatible"`. */
   provider: string;
   /** Model name (`""` for `manual`). */
   model: string;
-  /** Ollama only. */
+  /** `ollama` and `openai_compatible` only. */
   endpoint?: string;
   dim: number;
 }

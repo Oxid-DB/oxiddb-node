@@ -89,6 +89,7 @@ import type {
   AddAxiomRequest,
   ActionResult,
 } from "./types/governance.js";
+import type { WhyRequest, WhyResponse } from "./types/why.js";
 import type {
   PredictLinksRequest,
   PredictLinksResponse,
@@ -106,6 +107,8 @@ import type {
   AdminImportOpts,
   AdminImportResponse,
   AdminCheckpointResponse,
+  LicenseInfo,
+  LicenseResponse,
   AdminMemoryReclaimOpts,
   AdminMemoryReclaimResponse,
   QueryStatsOpts,
@@ -481,6 +484,17 @@ export class OxidClient {
     if (opts?.inferred !== undefined) params.set("inferred", String(opts.inferred));
     const qs = params.toString();
     const path = `/individuals/${seg(iri)}/_similar${qs ? `?${qs}` : ""}`;
+    return this.transport.requestJson("GET", path, { opts });
+  }
+
+  /**
+   * `GET /individuals/{iri}/_why?class=` — why is this individual a member of
+   * `className`? Shorthand for {@link why} with `kind: "membership"`, and needs
+   * only `ReadIndividual`. Read-only; it never classifies, so `classified: false`
+   * means `classify()` has to run first. An unknown IRI or class is a `404`.
+   */
+  individualWhy(iri: string, className: string, opts?: RequestOpts): Promise<WhyResponse> {
+    const path = withQuery(`/individuals/${seg(iri)}/_why`, { class: className });
     return this.transport.requestJson("GET", path, { opts });
   }
 
@@ -1016,6 +1030,18 @@ export class OxidClient {
   }
 
   /**
+   * `POST /why` — which asserted axioms entail this conclusion? Covers a class
+   * membership, a subsumption, a role edge, or the database's inconsistency.
+   * Needs `Classify`, but is read-only: it answers from the current
+   * classification, and `classified: false` means `classify()` has to run first.
+   * An unknown IRI is a `404`. `entailed: true` with `explainable: false` is a
+   * normal answer: it holds, and `reason` says why there is no proof.
+   */
+  why(req: WhyRequest, opts?: RequestOpts): Promise<WhyResponse> {
+    return this.transport.requestJson("POST", "/why", { json: req, opts });
+  }
+
+  /**
    * `POST /actions/assert-typed` — a **gated** class assertion. Returns HTTP 200
    * whether committed or rejected — branch on `result.committed` (rejection
    * carries the consistency verdict).
@@ -1079,7 +1105,7 @@ export class OxidClient {
 
   // --- ops -----------------------------------------------------------------
 
-  /** `PUT /config/embedder` — switch the runtime embedder (fastembed/Ollama/OpenAI/manual). */
+  /** `PUT /config/embedder` — switch the runtime embedder (fastembed/Ollama/OpenAI/OpenAI-compatible/manual). */
   configEmbedder(req: EmbedderConfigRequest, opts?: RequestOpts): Promise<void> {
     return this.transport.requestVoid("PUT", "/config/embedder", { json: req, opts });
   }
@@ -1296,6 +1322,31 @@ export class OxidClient {
    */
   adminCompact(opts?: RequestOpts): Promise<AdminCompactResponse> {
     return this.transport.requestJson("POST", "/admin/compact", { opts });
+  }
+
+  /**
+   * `GET /license` — the licence the server runs under. Needs `ReadSchema`.
+   * Without a licence in force (`mode` is `free`: missing, refused, or expired
+   * past its grace period) it answers the verdict, the reason, the expected path
+   * and the limits and usage of the built-in free tier.
+   */
+  getLicense(opts?: RequestOpts): Promise<LicenseResponse> {
+    return this.transport.requestJson("GET", "/license", { opts });
+  }
+
+  /**
+   * `PUT /license` — replace the licence. `token` is the text of a licence file
+   * (at most 64 KiB). It takes effect at once, without a restart. Needs
+   * `ConfigureServer`. Errors: 400 when the
+   * token does not verify or has expired (nothing changes), 409 when the licence
+   * comes from `$OXD_LICENSE`.
+   */
+  putLicense(token: string, opts?: RequestOpts): Promise<LicenseInfo> {
+    return this.transport.requestJson("PUT", "/license", {
+      raw: token,
+      contentType: "text/plain; charset=utf-8",
+      opts,
+    });
   }
 
   /**

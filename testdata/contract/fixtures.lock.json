@@ -79,7 +79,7 @@
       ],
       "scenarios": [],
       "ignore_paths": [],
-      "sha256": "91f3f3ce9f5edae196f788acf919bad1b4220462e559561dc26180d1c0e626e2"
+      "sha256": "fee38b53ccfecae703eae9dca0bada92ba06f6386362bf3272e120a6c6740b0b"
     },
     "admin_reset.json": {
       "class": "deep-compared",
@@ -583,6 +583,15 @@
       ],
       "sha256": "90cde7aa78573276b4202f7889125baeb3745e2169c874b458cb2e99b81ec548"
     },
+    "feature_not_licensed.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "3176c38f74217e257934882434465bee8e476b39a2e4e31e46f1e26c4c365168"
+    },
     "geo_search.json": {
       "class": "deep-compared",
       "writer": [
@@ -766,7 +775,61 @@
       ],
       "scenarios": [],
       "ignore_paths": [],
-      "sha256": "c4904e5b575b5639befa0a59321253177e94250a434fc22f5edaecb170f1c38f"
+      "sha256": "b2196119bbb2696723fac3024f2cc6fe348cde9c1c11ad24baa9fec8432cf7d2"
+    },
+    "license_backup_not_running.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "19ffab44b1d87397ff355e02be2b89381bbd6a8af8a1c3f0335da90ea2db0f9e"
+    },
+    "license_expired.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "df3f2d4bab33a6d78edc248bc5060d0cf790c80d42559abb820c395a7949015d"
+    },
+    "license_free.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "ab4567078cc62b91765cacaa7cfb0b6a68deb9d1ef6e2aceda3c58f5ff7ec668"
+    },
+    "license_limit_reached.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "1e313e66fc542bbfac561e5ac7de71ed466a51605e9941d77622669a25ee3a34"
+    },
+    "license_put_response.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "19ffab44b1d87397ff355e02be2b89381bbd6a8af8a1c3f0335da90ea2db0f9e"
+    },
+    "license_response.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "0ccd047fbbf3c5a3fbb043f7544d9e348cc421d82a1d24235554c2e873ab2684"
     },
     "mappings_list.json": {
       "class": "deep-compared",
@@ -777,7 +840,7 @@
         "mappings-list"
       ],
       "ignore_paths": [],
-      "sha256": "db4b7cceffe14f85503c7d3aff95998d08b3940340cde0768805a7da15e38270"
+      "sha256": "25d29184c65ee9396221c2d8d52812578e64ca50ca2e6e05bc2389434be57d59"
     },
     "metrics_excerpt.txt": {
       "class": "documentation",
@@ -969,6 +1032,15 @@
       ],
       "sha256": "107ebb2592d63adf0eff6e360afd41500e9f4e4c8e42b830f4f7abd4ee0c1b7b"
     },
+    "ready_backup_not_running.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "adfb9343660c34e489e17ab55a72e21eb392335b891e21786a4442531ba3b49b"
+    },
     "ready_response.json": {
       "class": "documentation",
       "writer": [
@@ -976,7 +1048,7 @@
       ],
       "scenarios": [],
       "ignore_paths": [],
-      "sha256": "62908a1a27da90d67df7c6e0f2cb016987d3ec2ce46d7ce7302280680785f53e"
+      "sha256": "c4dbc699bbf26b0ee02ce16ed21b944734d430834462b9b41f7cc41451f02a5f"
     },
     "reasoner_fragment.json": {
       "class": "deep-compared",
@@ -1011,6 +1083,15 @@
         "$.timestamp"
       ],
       "sha256": "a18ea2520563652c94b50a60122c272f2ab1bd983ff2bbca28ba1cdf88f4cfac"
+    },
+    "token_suspended.json": {
+      "class": "documentation",
+      "writer": [
+        "schema_fixtures.rs"
+      ],
+      "scenarios": [],
+      "ignore_paths": [],
+      "sha256": "1e72d6a744a2f1ecb8481e4b07587ae1abc0055d927f386680916a7a246cace5"
     },
     "txn_begin.json": {
       "class": "deep-compared",
@@ -1116,7 +1197,7 @@
       ],
       "scenarios": [],
       "ignore_paths": [],
-      "sha256": "ec93085fe962dd53ae6dfada3e288599339149b1716282bd66bd28c20e606dec"
+      "sha256": "a31b6f09be3d18055a873b4e29305cf6859ca7781a71928a69fe5b5b86daca07"
     },
     "why_inconsistency.json": {
       "class": "documentation",

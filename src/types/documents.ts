@@ -15,7 +15,12 @@ import type { JsonObject } from "./common.js";
 export type MappingType =
   | { kind: "data_property" }
   | { kind: "object_property" }
-  | { kind: "vector_property"; collection: string };
+  | {
+      kind: "vector_property";
+      collection: string;
+      /** Whether the document keeps the vector as well. */
+      store_inline?: boolean;
+    };
 
 export interface FieldMapping {
   /** Dotted field path, e.g. `"address.city"`. */
@@ -31,7 +36,8 @@ export interface FieldMapping {
  * `text_field` embedded by the server's configured embedder and the resulting
  * vector upserted into `target_collection`. This is the REST-reachable
  * equivalent of the native binding's `set_embed_config`; clear it by
- * re-registering the mapping without `embed`.
+ * re-registering the mapping with `embed: null`. Leaving
+ * `embed` out keeps the config in force.
  */
 export interface EmbedConfig {
   /** Dotted document field path whose text is embedded, e.g. `"description"`. */
@@ -48,8 +54,11 @@ export interface RegisterMappingRequest {
   field_mappings: FieldMapping[];
   /** Whether inserts auto-fire the bridge (type the document). Server default: true. */
   auto_type?: boolean;
-  /** Optional per-collection auto-embed config (server `CollectionMapDto.embed`). */
-  embed?: EmbedConfig;
+  /**
+   * Optional per-collection auto-embed config (server `CollectionMapDto.embed`).
+   * `null` removes it; leaving it out changes nothing.
+   */
+  embed?: EmbedConfig | null;
 }
 
 /** Per-call options for `registerMapping` — the `replace` query flag. */
@@ -69,7 +78,7 @@ export interface RegisterMappingResponse {
   replaced?: boolean;
   /** `false` when the registered mapping was identical to the existing one. */
   changed?: boolean;
-  /** The auto-embed config as stored (`null` when none). */
+  /** The auto-embed config in force after this call (`null` when none). */
   embed?: EmbedConfig | null;
 }
 
@@ -78,6 +87,11 @@ export interface MappingInfo {
   class: string;
   auto_type: boolean;
   field_count: number;
+  /**
+   * In the shape `registerMapping` takes, so it can be changed and sent back with
+   * `replace: true`. Missing from a server that only counts them.
+   */
+  field_mappings?: FieldMapping[];
 }
 
 /** `GET /collections/_map` → registered collection→class mappings. */

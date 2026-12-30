@@ -11,8 +11,8 @@ SDK ships the SAME builder API and MUST emit byte-identical OxQL for every case 
 Chainable, then `toOxql()` (or the language's idiomatic terminal, e.g. `build()`):
 - `find(var)` — sets the FIND variable → `FIND ?<var>`
 - `from(collection)` — `FROM <collection>`
-- `isA(class)` — WHERE predicate `?<var> IS-A <class>`
-- `where(field, op, value)` — WHERE predicate `?<var>.<field> <op> <value>` (ops: `>`, `>=`, `<`, `<=`, `=`, `!=`, `IN`, `CONTAINS`)
+- `isA(class)` — WHERE predicate `?<var> IS-A <class>` (class spelled per *Name spelling* below)
+- `where(field, op, value)` — WHERE predicate `?<var>.<field> <op> <value>` (ops: `>`, `>=`, `<`, `<=`, `=`, `!=`, `IN`, `CONTAINS`; field spelled per *Name spelling* below)
 - `near(vector)` — WHERE predicate `NEAR ?<var> TO [<vector>]`
 - `project(...fields)` — `PROJECT f1, f2`
 - `sort(field, dir)` — `SORT <field> ASC|DESC`
@@ -21,6 +21,49 @@ Chainable, then `toOxql()` (or the language's idiomatic terminal, e.g. `build()`
 - `aggregate(...aggs)` — `AGGREGATE a1, a2` (agg strings verbatim, e.g. `COUNT(*)`, `AVG(abv)`)
 - `groupBy(...fields)` — `GROUP BY g1, g2`
 - `limit(n)`, `offset(n)`
+
+## Name spelling (#1888 — bare when possible, else angle-bracketed)
+The grammar reads the class after `IS-A`, and the property after `?<var>.` when the query
+has no `FROM`, as `iri_ref | ident`. A builder MUST emit such a name:
+
+- **bare** when it is a valid bare ident: it matches `[A-Za-z][A-Za-z0-9_:/#.]*` (ASCII
+  only, the WHOLE string — beware a regex `$` that also accepts a trailing newline) and is
+  not one of the reserved keywords `EXCEPT`, `HAVING`, `ORDER`, `NOT`, `TOP`, `OR`
+  (whole token, case-sensitive: `ORDERS` and `not` are bare). Every name that worked
+  before #1888 is therefore emitted byte-identically;
+- otherwise **angle-bracketed**, verbatim, no escaping: `<https://example.org/has-city>`,
+  `<ORDER>`. A hyphenated IRI has no bare spelling; all seven builders used to emit it
+  bare, which the server refuses;
+- **as given** when the caller already bracketed it: `<`, at least one character, `>`, and no
+  other `>`. `isA("<http://ex.org/my-class>")` was the only way to name such a class before
+  #1888, so it must keep emitting the same text.
+
+| position | rule |
+|---|---|
+| `isA(class)` | bare-or-bracketed, with or without `from()` |
+| `where(field, …)` (every op, `IN` included), **no** `from()` in the chain | bare-or-bracketed |
+| `where(field, …)` **with** `from()` | emitted exactly as given — the name is a document field path there and the server refuses a bracketed one |
+| `within` / `sortDistance` / `sort` / `project` / `groupBy` / `from` / `find` | emitted exactly as given (document-only or non-IRI positions; the grammar takes no `iri_ref` there) |
+
+`from()` may be called after `where()`, so the spelling is decided when the string is
+assembled (`toOxql()`), not when `where()` is called.
+
+**Any other name that is empty or contains `>` has no spelling** (`iri_ref` is
+non-empty and ends at the first `>`). `toOxql()` MUST raise the SDK's usage error for it —
+the same error `sort()` + `sortDistance()` raises (Go: `ToOxql` panics with
+`*OxidUsageError`, as it already does for that conflict). It is raised at `toOxql()` in
+every SDK, never at `isA()` / `where()`, because for `where` it depends on `from()`.
+
+The builders have no relation-stage (`?x <pred> <obj>`) or `LIKE` method, so those two
+`iri_ref` positions have nothing to spell. A method added for either MUST use this rule.
+
+The reference is `is_bare_ident` / `push_name_token` in `crates/oxd-query/src/render.rs`.
+Corpus cases: `where_hyphenated_iri_is_bracketed`, `in_hyphenated_iri_is_bracketed`,
+`isa_hyphenated_iri_is_bracketed{,_under_from}`, `reserved_keyword_names_are_bracketed`,
+`bare_names_stay_bare_without_from`, `already_bracketed_names_are_emitted_as_given`, and the two `…_stays_bare` under-`FROM` cases. Those
+last two carry `"engine_parses": false`: the text is pinned because it must not change,
+and `crates/oxd-query/tests/oxql_params_and_escapes.rs` asserts the engine refuses it (and
+parses every other case).
 
 ## Clause order (fixed)
 `FIND ?<var>` · `FROM <c>` · `WHERE <p1> AND <p2> …` · `AGGREGATE …` · `GROUP BY …` · `PROJECT …` · `SORT <f> <DIR>` · `LIMIT <n>` · `OFFSET <n>`.

@@ -1,5 +1,5 @@
 {
-  "_comment": "W8 \u2014 canonical (builder-call -> expected-OxQL) corpus. SINGLE SOURCE OF TRUTH for the fluent query builder across all 7 SDKs. Each SDK ships a drift test that applies every case's `chain` to its builder and asserts the emitted string == `expected_oxql`, byte-for-byte. See QUERY-BUILDER.md for the formatting contract. Any OxQL AST change regenerates this file + re-verifies all 7 builders. v2 (2026-09-13, sdk-sync-00): adds within(field, distance, unit, lat, lon) -> WHERE `?v.field WITHIN <d> <unit> OF (<lat>, <lon>)` and sortDistance(field, lat, lon) -> `SORT DISTANCE(?v.field, (<lat>, <lon>))` (occupies the SORT slot; mutually exclusive with sort()). Units: km | mi | m. Coordinates/distance use the same shortest-round-trip float rule.",
+  "_comment": "W8 \u2014 canonical (builder-call -> expected-OxQL) corpus. SINGLE SOURCE OF TRUTH for the fluent query builder across all 7 SDKs. Each SDK ships a drift test that applies every case's `chain` to its builder and asserts the emitted string == `expected_oxql`, byte-for-byte. See QUERY-BUILDER.md for the formatting contract. Any OxQL AST change regenerates this file + re-verifies all 7 builders. v2 (2026-09-13, sdk-sync-00): adds within(field, distance, unit, lat, lon) -> WHERE `?v.field WITHIN <d> <unit> OF (<lat>, <lon>)` and sortDistance(field, lat, lon) -> `SORT DISTANCE(?v.field, (<lat>, <lon>))` (occupies the SORT slot; mutually exclusive with sort()). Units: km | mi | m. Coordinates/distance use the same shortest-round-trip float rule. #1888 (2026-12-23, still version 2 - additive): names in an `iri_ref | ident` position (the isA class always; the where field only when the chain has no from) are emitted bare when they are a valid bare ident ([A-Za-z][A-Za-z0-9_:/#.]* and not EXCEPT/HAVING/ORDER/NOT/TOP/OR), else angle-bracketed. A case carrying `\"engine_parses\": false` pins text the builders must still emit unchanged but the engine REFUSES (a non-bare field path under FROM has no spelling); crates/oxd-query/tests/oxql_params_and_escapes.rs asserts every other case parses and that those are refused.",
   "version": 2,
   "cases": [
     {
@@ -435,6 +435,204 @@
         ]
       ],
       "expected_oxql": "FIND ?x FROM beers WHERE ?x.brewery IN [\"plain\", \"has \\\"quote\\\"\"] LIMIT 2"
+    },
+    {
+      "name": "where_hyphenated_iri_is_bracketed",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "where",
+          "https://ontology.oxid-db.com/x#has-city",
+          "=",
+          "Haarlem"
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x.<https://ontology.oxid-db.com/x#has-city> = \"Haarlem\""
+    },
+    {
+      "name": "in_hyphenated_iri_is_bracketed",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "where",
+          "https://ontology.oxid-db.com/x#has-city",
+          "IN",
+          [
+            "Haarlem",
+            "Leiden"
+          ]
+        ],
+        [
+          "limit",
+          10
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x.<https://ontology.oxid-db.com/x#has-city> IN [\"Haarlem\", \"Leiden\"] LIMIT 10"
+    },
+    {
+      "name": "isa_hyphenated_iri_is_bracketed",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "http://data.europa.eu/esco/occupation/0e2d-4c1a"
+        ],
+        [
+          "limit",
+          5
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A <http://data.europa.eu/esco/occupation/0e2d-4c1a> LIMIT 5"
+    },
+    {
+      "name": "isa_hyphenated_iri_is_bracketed_under_from",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "beers"
+        ],
+        [
+          "isA",
+          "http://ex.org/my-class"
+        ],
+        [
+          "where",
+          "abv",
+          ">",
+          0.5
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM beers WHERE ?x IS-A <http://ex.org/my-class> AND ?x.abv > 0.5"
+    },
+    {
+      "name": "already_bracketed_names_are_emitted_as_given",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "<http://ex.org/my-class>"
+        ],
+        [
+          "where",
+          "<http://ex.org/has-city>",
+          "=",
+          "Haarlem"
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A <http://ex.org/my-class> AND ?x.<http://ex.org/has-city> = \"Haarlem\""
+    },
+    {
+      "name": "reserved_keyword_names_are_bracketed",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "TOP"
+        ],
+        [
+          "where",
+          "ORDER",
+          "=",
+          1
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A <TOP> AND ?x.<ORDER> = 1"
+    },
+    {
+      "name": "bare_names_stay_bare_without_from",
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "isA",
+          "http://oxid.example/onto#Beer"
+        ],
+        [
+          "where",
+          "https://example.org/onto#city",
+          "=",
+          "Haarlem"
+        ],
+        [
+          "where",
+          "ORDERS",
+          ">",
+          1
+        ],
+        [
+          "where",
+          "not",
+          "=",
+          true
+        ]
+      ],
+      "expected_oxql": "FIND ?x WHERE ?x IS-A http://oxid.example/onto#Beer AND ?x.https://example.org/onto#city = \"Haarlem\" AND ?x.ORDERS > 1 AND ?x.not = true"
+    },
+    {
+      "name": "where_hyphenated_under_from_stays_bare",
+      "engine_parses": false,
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "from",
+          "people"
+        ],
+        [
+          "where",
+          "has-city",
+          "=",
+          "Haarlem"
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM people WHERE ?x.has-city = \"Haarlem\""
+    },
+    {
+      "name": "where_hyphenated_then_from_stays_bare",
+      "engine_parses": false,
+      "chain": [
+        [
+          "find",
+          "x"
+        ],
+        [
+          "where",
+          "has-city",
+          "IN",
+          [
+            "Haarlem",
+            "Leiden"
+          ]
+        ],
+        [
+          "from",
+          "people"
+        ]
+      ],
+      "expected_oxql": "FIND ?x FROM people WHERE ?x.has-city IN [\"Haarlem\", \"Leiden\"]"
     }
   ]
 }

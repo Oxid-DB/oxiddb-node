@@ -52,4 +52,6 @@ export interface ReadyResponse {
   checks: ReadyChecks;
   uptime_seconds: number;
   version: string;
+  /** What the licence lets the server do. Absent on servers without licensing. */
+  licence_mode?: "licensed" | "free";
 }

@@ -1,0 +1,54 @@
+{
+  "backup": {
+    "configured_not_running": [
+      "wal_archive"
+    ],
+    "docs": "https://oxid-db.com/licensing",
+    "message": "configured, not running: needs the backup feature. There is no point-in-time recovery to anything written from now on."
+  },
+  "cluster": {
+    "licensed": false,
+    "max_voters": null
+  },
+  "customer": "Acme Hospital",
+  "env": "production",
+  "expires_at": "2100-01-01T00:00:00Z",
+  "features": [
+    "core",
+    "embedders",
+    "training",
+    "backup",
+    "audit",
+    "surface"
+  ],
+  "fmt": 1,
+  "grace_until": "2100-01-31T00:00:00Z",
+  "jti": "01JEXAMPLEJTI0000000000001",
+  "kid": "test-0000",
+  "limits": {
+    "max_collections": null,
+    "max_cores": 4,
+    "max_entities": 50000,
+    "max_nodes": null,
+    "max_tokens": null,
+    "max_users": null
+  },
+  "mode": "licensed",
+  "plan": "developer",
+  "previous_jti": "01JEXAMPLEJTI0000000000000",
+  "restart_required": false,
+  "source": "/etc/oxid/oxid.license",
+  "status": "valid",
+  "sub": "acme-hospital",
+  "token": 2,
+  "tokens": 2,
+  "usage": {
+    "collections": 1,
+    "cores": 4,
+    "entities": 0,
+    "nodes": null,
+    "tokens": 0,
+    "users": 0
+  },
+  "warnings": []
+}

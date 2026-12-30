@@ -1,0 +1,61 @@
+{
+  "backup": {
+    "configured_not_running": [
+      "wal_archive"
+    ],
+    "docs": "https://oxid-db.com/licensing",
+    "message": "configured, not running: needs the backup feature. There is no point-in-time recovery to anything written from now on."
+  },
+  "checks": {
+    "classes": 0,
+    "classification_budget": null,
+    "classification_budget_exceeded": false,
+    "classification_current": false,
+    "coherent": true,
+    "collections": {
+      "default": {
+        "dimension": 4,
+        "vectors": 0
+      }
+    },
+    "consistent": true,
+    "database_loaded": true,
+    "disk_read_only": false,
+    "durability_poison_errno": null,
+    "durability_poisoned": false,
+    "individuals": 0,
+    "memory": {
+      "admission_driver": "estimate",
+      "admission_state": "ok",
+      "budget_bytes": null,
+      "estimated_bytes": 0,
+      "reclaimer": "noop",
+      "rss_bytes": 0
+    },
+    "stalled_workers": [],
+    "workers": [
+      {
+        "age_secs": 0,
+        "beats": 0,
+        "enabled": true,
+        "expected_interval_secs": 60,
+        "lock_wait_secs": 0,
+        "stalled": false,
+        "waiting_on_lock": false,
+        "worker": "idempotency_pruner"
+      }
+    ],
+    "write_admission_hard": false
+  },
+  "degraded": false,
+  "delta_format_version": 2,
+  "format_opened_at": 17,
+  "format_prev_version_blockers": [],
+  "format_prev_version_representable": true,
+  "format_version": 17,
+  "licence_mode": "licensed",
+  "status": "ready",
+  "uptime_seconds": 0,
+  "version": "0.9.27",
+  "wal_format_version": 3
+}

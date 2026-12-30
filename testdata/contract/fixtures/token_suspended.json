@@ -1,0 +1,9 @@
+{
+  "code": "TOKEN_SUSPENDED",
+  "docs": "https://oxid-db.com/licensing",
+  "error": "token_suspended",
+  "feature": "scoped-tokens",
+  "message": "This API key is suspended by the licence: it has less than administrator rights, and the `free` package of this server does not include the `scoped-tokens` feature. The key is kept and works again under a licence that includes it. Use an administrator key or an administrator's login session meanwhile; the data stays reachable.",
+  "plan": "free",
+  "reason": "scoped_tokens_not_licensed"
+}

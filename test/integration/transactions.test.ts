@@ -161,7 +161,7 @@ describe("explicit transactions (?txn={id})", () => {
 
     // Outside the transaction: not there yet.
     expect(await isBeer("Deferred")).toBe(false);
-    // Inside it: mine to read (apidx-11 Item A — the six POST reads take `?txn=`).
+    // Inside it: mine to read (apidx-11 Item A — the seven POST reads take `?txn=`).
     const inside = await txn.query({ query: "FIND ?x WHERE ?x IS-A Beer LIMIT 50" });
     expect(inside.results.map((r) => r.iri)).toContain("Deferred");
 

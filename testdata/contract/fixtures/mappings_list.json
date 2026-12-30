@@ -4,7 +4,30 @@
       "auto_type": true,
       "class": "Person",
       "collection": "people",
-      "field_count": 3
+      "field_count": 3,
+      "field_mappings": [
+        {
+          "field": "name",
+          "property": "name",
+          "type": {
+            "kind": "data_property"
+          }
+        },
+        {
+          "field": "score",
+          "property": "score",
+          "type": {
+            "kind": "data_property"
+          }
+        },
+        {
+          "field": "manager",
+          "property": "manager",
+          "type": {
+            "kind": "object_property"
+          }
+        }
+      ]
     }
   ]
 }

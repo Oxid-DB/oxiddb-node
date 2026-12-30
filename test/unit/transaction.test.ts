@@ -311,13 +311,14 @@ describe("apidx-07 / apidx-08 surface guarantees", () => {
     }
   });
 
-  it("the six read routes are reachable and carry ?txn= (apidx-11 Item A)", async () => {
+  it("the seven read routes are reachable and carry ?txn= (apidx-11 Item A)", async () => {
     const txn = await openTxn();
     calls = [];
     await txn.query({ query: "FIND ?x WHERE ?x IS-A Beer" });
     await txn.explain({ query: "FIND ?x WHERE ?x IS-A Beer" });
     await txn.explainAnalyze({ query: "FIND ?x WHERE ?x IS-A Beer" });
     await txn.checkConsistency();
+    await txn.why({ kind: "subsumption", sub: "Lager", sup: "Beer" });
     await txn.predictLinks({ model: "m", head: "H" });
     await txn.geoSearch("places", { lat: 52, lon: 5, radius_m: 100, field: "loc" });
 
@@ -326,6 +327,7 @@ describe("apidx-07 / apidx-08 surface guarantees", () => {
       "/explain",
       "/explain/analyze",
       "/consistency/check",
+      "/why",
       "/predict-links",
       "/documents/places/_search/geo",
     ]);

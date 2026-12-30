@@ -60,11 +60,51 @@ function fmtValue(v: OxqlValue): string {
   throw new TypeError(`unsupported OxQL value: ${String(v)}`);
 }
 
+/** The grammar's `reserved_kw`: whole-token, case-sensitive, never a bare name. */
+const OXQL_RESERVED = new Set(["EXCEPT", "HAVING", "ORDER", "NOT", "TOP", "OR"]);
+
+/**
+ * Whether `name` is a valid bare OxQL `ident` — `[A-Za-z][A-Za-z0-9_:/#.]*` and not a
+ * reserved keyword. Mirrors `is_bare_ident` in `crates/oxd-query/src/render.rs`.
+ */
+function isBareIdent(name: string): boolean {
+  return /^[A-Za-z][A-Za-z0-9_:/#.]*$/.test(name) && !OXQL_RESERVED.has(name);
+}
+
+/**
+ * Spell a name in a position the grammar reads as `iri_ref | ident` (#1888): bare when
+ * it is a valid bare ident — so every name that worked before is emitted byte-identically
+ * — otherwise angle-bracketed, `<https://example.org/has-city>`. A hyphenated IRI has no
+ * bare spelling, and the builder used to emit it bare, which the server refuses.
+ *
+ * A name the caller already bracketed (`<https://…>`) is emitted as given: that was the
+ * only way to write one before the builder did it.
+ *
+ * Any other empty name, or one containing `>`, has no spelling at all (`iri_ref` is non-empty
+ * and ends at the first `>`), so it is a usage error rather than a broken query.
+ */
+function nameToken(name: string): string {
+  if (isBareIdent(name) || /^<[^>]+>$/.test(name)) return name;
+  if (name === "" || name.includes(">")) {
+    throw new OxidUsageError(
+      `query builder: the name ${JSON.stringify(name)} is empty or contains ">" and cannot be written in OxQL`,
+    );
+  }
+  return `<${name}>`;
+}
+
+/**
+ * A WHERE predicate. A plain string is final text. The object form carries a name whose
+ * spelling is decided in `toOxql()`, because it depends on whether the query has a
+ * `FROM` and `from()` may be called after `where()`.
+ */
+type Predicate = string | { head: string; name: string; tail: string; bareUnderFrom: boolean };
+
 /** Fluent OxQL builder. Chain the stages, then `toOxql()`. */
 export class QueryBuilder {
   private variable = "x";
   private collection?: string;
-  private predicates: string[] = [];
+  private predicates: Predicate[] = [];
   private aggregates: string[] = [];
   private groups: string[] = [];
   private projections: string[] = [];
@@ -83,13 +123,34 @@ export class QueryBuilder {
     return this;
   }
 
+  /**
+   * `?<var> IS-A <class>`. A class that is not a bare OxQL name (a hyphenated IRI, a
+   * reserved keyword) is emitted angle-bracketed; `toOxql()` throws `OxidUsageError` if
+   * it is empty or contains `>`.
+   */
   isA(className: string): this {
-    this.predicates.push(`?${this.variable} IS-A ${className}`);
+    this.predicates.push({
+      head: `?${this.variable} IS-A `,
+      name: className,
+      tail: "",
+      bareUnderFrom: false,
+    });
     return this;
   }
 
+  /**
+   * `?<var>.<field> <op> <value>`. Without a `FROM` the field is a data-property IRI:
+   * one that is not a bare OxQL name is emitted angle-bracketed (#1888), and `toOxql()`
+   * throws `OxidUsageError` if it is empty or contains `>`. With a `FROM` it is a
+   * document field path, which the server only accepts bare, so it is emitted as given.
+   */
   where(field: string, op: string, value: OxqlValue): this {
-    this.predicates.push(`?${this.variable}.${field} ${op} ${fmtValue(value)}`);
+    this.predicates.push({
+      head: `?${this.variable}.`,
+      name: field,
+      tail: ` ${op} ${fmtValue(value)}`,
+      bareUnderFrom: true,
+    });
     return this;
   }
 
@@ -161,11 +222,22 @@ export class QueryBuilder {
     return this;
   }
 
-  /** Assemble the OxQL string in canonical clause order. */
+  /**
+   * Assemble the OxQL string in canonical clause order. Throws `OxidUsageError` when a
+   * name that needs angle brackets is empty or contains `>`.
+   */
   toOxql(): string {
     let q = `FIND ?${this.variable}`;
     if (this.collection) q += ` FROM ${this.collection}`;
-    if (this.predicates.length) q += ` WHERE ${this.predicates.join(" AND ")}`;
+    if (this.predicates.length) {
+      const hasFrom = Boolean(this.collection);
+      const rendered = this.predicates.map((p) => {
+        if (typeof p === "string") return p;
+        const name = p.bareUnderFrom && hasFrom ? p.name : nameToken(p.name);
+        return `${p.head}${name}${p.tail}`;
+      });
+      q += ` WHERE ${rendered.join(" AND ")}`;
+    }
     if (this.aggregates.length) {
       q += ` AGGREGATE ${this.aggregates.join(", ")}`;
       if (this.groups.length) q += ` GROUP BY ${this.groups.join(", ")}`;
