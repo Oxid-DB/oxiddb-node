@@ -1,3 +1,5 @@
+![Oxid-DB node SDK](assets/oxid-db-sdk-nodejs.jpeg)
+
 # Oxid-DB Node.js client
 
 [![npm](https://img.shields.io/npm/v/@oxiddb/node.svg)](https://www.npmjs.com/package/@oxiddb/node)
