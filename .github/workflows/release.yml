@@ -2,7 +2,8 @@
 #
 #   git tag -a v0.9.23 -m "oxd 0.9.23" <commit on main> && git push origin v0.9.23
 #
-# guard -> ci (unit on node 20/22/24 + pack, integration if enabled) -> publish -> github-release
+# guard -> ci (unit on node 20/22/24 + pack) -> publish -> github-release
+# (the live tier runs in the control plane's `make verify` before tagging)
 #
 # - guard: strict-semver tag, tagged commit reachable from origin/main, tag ==
 #   package.json == package-lock.json == src/config.ts SDK_VERSION.
@@ -120,13 +121,11 @@ jobs:
     # Tests against the contract fixtures bundled at the tagged commit
     # (testdata/contract); no other repository is involved.
     uses: ./.github/workflows/ci.yml
-    secrets:
-      ENGINE_REPO_TOKEN: ${{ secrets.ENGINE_REPO_TOKEN }}
 
   publish:
     name: publish (npm)
     needs: [guard, ci]
-    # ci succeeds only if unit passed and integration passed or was skipped.
+    # ci succeeds only if every unit leg passed and the tarball was packed.
     if: needs.guard.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
